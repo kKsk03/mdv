@@ -61,7 +61,7 @@ describe('MdvChipButton', () => {
   })
 
   it('blocks activation listeners for disabled buttons and links', async () => {
-    const buttonClick = vi.fn()
+    const buttonClick = vi.fn<(event: MouseEvent) => void>()
     const button = mount(MdvChipButton, {
       props: { label: '不可用', disabled: true },
       attrs: { onClick: buttonClick },
@@ -70,7 +70,7 @@ describe('MdvChipButton', () => {
     expect((button.element as HTMLButtonElement).disabled).toBe(true)
     expect(buttonClick).not.toHaveBeenCalled()
 
-    const linkClick = vi.fn()
+    const linkClick = vi.fn<(event: MouseEvent) => void>()
     const link = mount(MdvChipButton, {
       props: { label: '暂不可用', href: '/help', disabled: true },
       attrs: { onClick: linkClick },
