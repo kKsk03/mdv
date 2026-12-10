@@ -21,7 +21,7 @@ MDV has completed its initial component and delivery milestones. The next stage 
 
 Component completion refers to the agreed scope, not every optional Material variant. `MdvChipButton` is the current component extension and still needs validation before it can be considered complete.
 
-The application and Vitest source projects passed no-emit type checks after the `MdvChipButton` border update. Formatting checks passed for the updated component, styles, playground, test, and changeset. An earlier focused run passed 8 of 9 tests before the pointer test was changed to dispatch a native `MouseEvent`. The current focused suite, production build, package consumption, and browser validation remain open.
+The `MdvChipButton` changes passed the local CI checks: type checking, all 1,036 unit tests, lint, formatting, the library build, and declaration generation. Package consumption and browser validation remain open.
 
 ## Next work
 
@@ -40,7 +40,7 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Capture frames for [Chromium visited-link painting](https://issues.chromium.org/issues/569257985) during palette and light/dark changes. Check Button links, active Drawer rows, and documentation outline links, including with reduced motion. Verify Drawer and App Bar background synchronization through rapid theme reversals.
 - [ ] Record a target browser and device matrix before expanding compatibility claims. Check real touch and screen-reader behavior, especially pickers, Carousel, comboboxes, navigation, and nested overlays. In composed overlays, verify focus restoration, topmost Escape handling, theme inheritance, scroll locking, positioning under scrolling, resizing, zoom and RTL, and cleanup.
 - [ ] Extend SSR and hydration validation as applications require it, including stable IDs, request isolation, focus, and edits made before hydration. Measure the consuming build when investigating size, separating JavaScript, full CSS, fonts, and dynamic color.
-- [ ] Validate `MdvChipButton` behavior, SSR, hydration, the focused playground, package exports, and real-browser layout and interaction. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
+- [ ] Verify `MdvChipButton` package exports in a consuming project and check the playground layout and interaction in a real browser. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
 
 ### Documentation follow-up
 

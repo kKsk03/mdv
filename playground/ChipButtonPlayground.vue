@@ -103,7 +103,9 @@ const colors: MdvChipButtonColor[] = [
           <template #leading><MdvIcon :icon="key" /></template>
           找回密码
         </MdvChipButton>
-        <MdvChipButton :border="border" size="compact" href="#chip-button-help">查看帮助</MdvChipButton>
+        <MdvChipButton :border="border" size="compact" href="#chip-button-help">
+          查看帮助
+        </MdvChipButton>
         <MdvChipButton size="compact" disabled>不可用</MdvChipButton>
         <MdvButton variant="text" @click="activations = 0">重置计数</MdvButton>
       </div>

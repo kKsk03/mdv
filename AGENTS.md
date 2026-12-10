@@ -30,7 +30,7 @@ The user requires discussion and confirmation before implementation:
 2. Do not modify source, configuration, dependencies, tests, or public documentation until the user explicitly authorizes implementation with "start" or an equivalent instruction.
 3. Implement only the agreed scope. Discuss new questions that would change the public API before implementing them.
 4. After completing a component, update its current status, relevant open work, and validation limits in `ROADMAP.md`, and keep its API and usage guidance in `COMPONENTS.md` accurate. Do not mark work complete without actual validation results.
-5. The user runs installation, development servers, tests, builds, packaging, Git commits, pushes, and publishing. Provide clear commands and expected results, then address issues from the user's feedback.
+5. Run local validation before handing changes back to the user. The user runs installation, development servers, packaging, Git commits, pushes, and publishing.
 
 ## Directory boundaries
 
@@ -62,8 +62,8 @@ Do not copy components in advance merely to increase their count. If the officia
 - Do not reinitialize the existing Vue project or add project layers for routine development.
 - Read relevant source and configuration before editing. Preserve existing workspace changes unless the user authorizes changing them.
 - Prefer `rg` for searches and patches for manual edits. Avoid unrelated formatting or metadata changes.
-- Choose type checks, unit tests, read-only lint/format checks, playground checks, library builds, and external package consumption according to the change's risk. Never claim a check passed without an actual result.
-- If the system blocks a production-build test, you may stop retrying it. Record the limitation rather than treating the blocked check as passed.
+- After each set of code, test, or configuration changes and before handing it back, run every local validation command from `.github/workflows/ci.yml`. The current checks are `pnpm type-check`, `pnpm test:unit`, `pnpm lint:check`, `pnpm format:check`, `pnpm build-only`, and `pnpm build:types`.
+- Cap background unit test runs at 60 seconds. Fix failures caused by the changes and rerun affected checks. If a check is blocked or fails for an unrelated reason, continue with the other independent checks and report the result and remaining blocker. Choose additional browser and package consumption checks according to the change's risk.
 
 ## Roadmap maintenance
 
