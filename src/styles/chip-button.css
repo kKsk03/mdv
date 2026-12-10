@@ -1,0 +1,224 @@
+.mdv-chip-button {
+  --mdv-chip-button-color: var(--mdv-sys-color-primary);
+  --mdv-chip-button-foreground: var(--mdv-sys-color-on-surface);
+  --mdv-chip-button-leading-color: var(--mdv-chip-button-color);
+  --mdv-chip-button-outline: var(--mdv-sys-color-outline-variant);
+  --mdv-chip-button-focus-outline: var(--mdv-sys-color-on-surface);
+  --mdv-chip-button-surface-size: 32px;
+  --mdv-chip-button-inline-space: 16px;
+  --mdv-chip-button-icon-size: 18px;
+  --mdv-chip-button-gap: 8px;
+  --mdv-chip-button-font-size: var(--mdv-sys-typescale-label-large-size);
+  --mdv-chip-button-font-weight: var(--mdv-sys-typescale-label-large-weight);
+  --mdv-chip-button-line-height: var(--mdv-sys-typescale-label-large-line-height);
+  --mdv-chip-button-tracking: var(--mdv-sys-typescale-label-large-tracking);
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  height: 48px;
+  min-width: 48px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mdv-chip-button-gap);
+  border: 0;
+  padding-inline: var(--mdv-chip-button-inline-space);
+  background: transparent;
+  color: var(--mdv-chip-button-foreground);
+  font-family: var(--mdv-sys-typescale-font-family);
+  font-size: var(--mdv-chip-button-font-size);
+  font-weight: var(--mdv-chip-button-font-weight);
+  line-height: var(--mdv-chip-button-line-height);
+  letter-spacing: var(--mdv-chip-button-tracking);
+  text-align: start;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mdv-chip-button[hidden] {
+  display: none;
+}
+
+.mdv-chip-button--compact {
+  --mdv-chip-button-surface-size: 28px;
+  --mdv-chip-button-inline-space: 10px;
+  --mdv-chip-button-icon-size: 14px;
+  --mdv-chip-button-gap: 4px;
+  --mdv-chip-button-font-size: var(--mdv-sys-typescale-label-medium-size);
+  --mdv-chip-button-font-weight: var(--mdv-sys-typescale-label-medium-weight);
+  --mdv-chip-button-line-height: var(--mdv-sys-typescale-label-medium-line-height);
+  --mdv-chip-button-tracking: var(--mdv-sys-typescale-label-medium-tracking);
+}
+
+.mdv-chip-button--colored {
+  --mdv-chip-button-foreground: var(--mdv-chip-button-color);
+  --mdv-chip-button-leading-color: var(--mdv-chip-button-color);
+  --mdv-chip-button-outline: var(--mdv-chip-button-color);
+  --mdv-chip-button-focus-outline: var(--mdv-chip-button-color);
+}
+
+.mdv-chip-button__surface {
+  position: absolute;
+  z-index: 0;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  height: var(--mdv-chip-button-surface-size);
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: var(--mdv-sys-shape-corner-small);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.mdv-chip-button__surface::before,
+.mdv-chip-button__surface::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+}
+
+.mdv-chip-button__surface::before {
+  z-index: 1;
+  background-color: currentColor;
+  opacity: 0;
+  transition: opacity var(--mdv-sys-motion-duration-short-2) var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-chip-button__surface::after {
+  z-index: 3;
+  box-sizing: border-box;
+  border: 1px solid var(--mdv-chip-button-outline);
+  transition: border-color var(--mdv-sys-motion-duration-short-4)
+    var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-chip-button--borderless .mdv-chip-button__surface::after {
+  content: none;
+}
+
+.mdv-chip-button__leading {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: var(--mdv-chip-button-icon-size);
+  height: var(--mdv-chip-button-icon-size);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--mdv-chip-button-leading-color);
+  pointer-events: none;
+}
+
+.mdv-chip-button__leading > :is(svg, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.mdv-chip-button__label {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mdv-chip-button__ripple {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mdv-chip-button__ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.1;
+  transform: translate(-50%, -50%) scale(0);
+  animation: mdv-button-ripple 450ms var(--mdv-sys-motion-easing-standard) forwards;
+}
+
+.mdv-chip-button__ripple--released {
+  animation: mdv-button-ripple-fade 200ms linear forwards;
+}
+
+@media (hover: hover) {
+  .mdv-chip-button:not(:disabled):not(.mdv-chip-button--disabled):hover
+    .mdv-chip-button__surface::before {
+    opacity: 0.08;
+  }
+}
+
+.mdv-chip-button:focus-visible {
+  outline: none;
+}
+
+.mdv-chip-button:not(:disabled):not(.mdv-chip-button--disabled):focus-visible
+  .mdv-chip-button__surface {
+  outline: 3px solid var(--mdv-chip-button-focus-outline);
+  outline-offset: 2px;
+}
+
+.mdv-chip-button:not(:disabled):not(.mdv-chip-button--disabled):is(:focus-visible, :active)
+  .mdv-chip-button__surface::before {
+  opacity: 0.1;
+}
+
+.mdv-chip-button:not(:disabled):not(.mdv-chip-button--disabled):focus-visible
+  .mdv-chip-button__surface::after {
+  border-color: var(--mdv-chip-button-focus-outline);
+}
+
+.mdv-chip-button:disabled,
+.mdv-chip-button--disabled {
+  --mdv-chip-button-foreground: color-mix(
+    in srgb,
+    var(--mdv-sys-color-on-surface) 38%,
+    transparent
+  );
+  --mdv-chip-button-leading-color: var(--mdv-chip-button-foreground);
+  --mdv-chip-button-outline: color-mix(in srgb, var(--mdv-sys-color-on-surface) 12%, transparent);
+
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdv-chip-button__surface::before,
+  .mdv-chip-button__surface::after {
+    transition: none;
+  }
+
+  .mdv-chip-button__ripple {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mdv-chip-button {
+    --mdv-chip-button-foreground: ButtonText;
+    --mdv-chip-button-leading-color: ButtonText;
+    --mdv-chip-button-outline: ButtonText;
+    --mdv-chip-button-focus-outline: Highlight;
+  }
+
+  .mdv-chip-button__surface {
+    background-color: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .mdv-chip-button:disabled,
+  .mdv-chip-button.mdv-chip-button--disabled {
+    --mdv-chip-button-foreground: GrayText;
+    --mdv-chip-button-leading-color: GrayText;
+    --mdv-chip-button-outline: GrayText;
+  }
+}

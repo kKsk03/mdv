@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-11-25. Published baseline: **@mdv-ui/mdv 0.1.10**.
+Updated: 2026-12-10. Published baseline: **@mdv-ui/mdv 0.1.10**.
 
 MDV has completed its initial component and delivery milestones. The next stage is adoption in a business application, using the published package and prioritizing fixes from reproducible integration feedback. New components and public capabilities still require an agreed scope; deferred candidates have no assigned release or deadline.
 
@@ -10,16 +10,18 @@ MDV has completed its initial component and delivery milestones. The next stage 
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Single-package foundation        | Complete: Vue 3, TypeScript, Tailwind CSS v4, playground, library builds, declarations, and package consumption.                                                                                                                      |
 | Design system                    | Accepted scope complete: light/dark/system and local themes, semantic tokens, typography, shapes, motion, local fonts, icons, and seed-based dynamic color.                                                                           |
-| Component coverage               | The initial release delivered the agreed scope across 36 official component families; Select and Autocomplete followed in 0.1.2. The current package exports 67 public Vue components.                                                |
+| Component coverage               | The 0.1.10 package exports 67 public Vue components. The working tree adds `MdvChipButton` as a standalone compact Assist-style action, bringing the planned source inventory to 68 pending validation and release. |
 | Initial integration and delivery | Form, navigation, and nested overlay compositions; a packed-library consumer; and a Button import size comparison were accepted. See [the initial release record](./CHANGELOG.md#010) for scope and limits.                           |
 | Versioned publishing             | 0.1.10 is public on [npm](https://www.npmjs.com/package/@mdv-ui/mdv) and has a [GitHub Release](https://github.com/kKsk03/mdv/releases/tag/v0.1.10). Changesets and staged npm approval remain in use.                                |
-| Formal documentation             | The separate [documentation site](https://mdv.kksk03.site/) uses the published 0.1.10 package and covers all 67 components in 41 guides per locale (English and Simplified Chinese), with installation help and interactive examples. |
+| Formal documentation             | The published 0.1.10 baseline covers 67 components in 41 guides per locale. The docs working tree adds a 42nd `MdvChipButton` guide, pending a dependency that exports the new component and documentation validation. |
 
 **Release verification:** [MDV CI](https://github.com/kKsk03/mdv/actions/runs/45210569243) passed type checking, unit tests, lint, formatting, library build, and declaration generation on the `v0.1.10` commit. [Finalize Release](https://github.com/kKsk03/mdv/actions/runs/45210994063) succeeded; the resulting Release contains the tagged changelog entry and version comparison. [Documentation CI](https://github.com/kKsk03/mdv-docs/actions/runs/45355948778) passed type checking, unit tests, and a production build with the published package. These checks do not establish browser, device, or assistive technology coverage for a business application.
 
 **Upgrade consideration:** 0.1.10 removed default text and accessible names from component controls. Applications now supply the copy and names they need; native validation remains in place. See the [0.1.10 changelog entry](./CHANGELOG.md#0110) for migration guidance.
 
-Component completion refers to the agreed scope, not every optional Material variant. No next component has been selected.
+Component completion refers to the agreed scope, not every optional Material variant. `MdvChipButton` is the current component extension and still needs validation before it can be considered complete.
+
+The application and Vitest source projects passed no-emit type checks after the `MdvChipButton` border update. Formatting checks passed for the updated component, styles, playground, test, and changeset. An earlier focused run passed 8 of 9 tests before the pointer test was changed to dispatch a native `MouseEvent`. The current focused suite, production build, package consumption, and browser validation remain open.
 
 ## Next work
 
@@ -38,6 +40,7 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Capture frames for [Chromium visited-link painting](https://issues.chromium.org/issues/569257985) during palette and light/dark changes. Check Button links, active Drawer rows, and documentation outline links, including with reduced motion. Verify Drawer and App Bar background synchronization through rapid theme reversals.
 - [ ] Record a target browser and device matrix before expanding compatibility claims. Check real touch and screen-reader behavior, especially pickers, Carousel, comboboxes, navigation, and nested overlays. In composed overlays, verify focus restoration, topmost Escape handling, theme inheritance, scroll locking, positioning under scrolling, resizing, zoom and RTL, and cleanup.
 - [ ] Extend SSR and hydration validation as applications require it, including stable IDs, request isolation, focus, and edits made before hydration. Measure the consuming build when investigating size, separating JavaScript, full CSS, fonts, and dynamic color.
+- [ ] Validate `MdvChipButton` behavior, SSR, hydration, the focused playground, package exports, and real-browser layout and interaction. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
 
 ### Documentation follow-up
 
@@ -88,6 +91,7 @@ Maps, charts, rich-text/code editors, diagrams, Gantt views, and PDF viewers rem
 - Validate applicable light/dark/local themes, constrained layouts, long content, reduced motion, and lifecycle cleanup. Use meaningful behavior tests and real-browser checks for layout, gestures, scrolling, and motion.
 - Keep the App Bar Scaffold content background consumer-owned. Select and Autocomplete use their own listbox, not Menu; keep full hit targets for inset Expressive state surfaces and preserve full-row Baseline states.
 - Preserve intentional scope boundaries: classic Segmented Button/Navigation Drawer, action-only ordinary Button, Modal/Fullscreen date ranges, and Carousel without autoplay or infinite looping. Select is single-choice; Autocomplete permits free text and delegates remote requests to the application. Discuss any expansion before changing these contracts.
+- Keep `MdvChipButton` as an independent action for compact spaces such as toolbar, dialog, and table-row actions. `size` accepts `standard`, `compact`, or a CSS length / numeric pixel value for the visible surface. `labelSize` and `paddingInline` allow independent label and inline-padding control. `border` defaults to `true` and can hide the outline while preserving the keyboard focus ring. The component preserves a 48px interaction target, supports native button/link behavior, and does not join ChipSet selection or removal. Its styles remain independent from `MdvChip`.
 
 ## Releases and maintenance
 

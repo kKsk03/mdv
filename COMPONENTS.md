@@ -19,6 +19,7 @@
 - [MdvSwitch 开关](#mdvswitch)
 - [MdvSlider 滑块](#mdvslider)
 - [MdvChip 纸片与 MdvChipSet](#mdvchip)
+- [MdvChipButton 独立纸片按钮](#mdvchipbutton)
 - [MdvSegmentedButton 分段按钮](#mdvsegmentedbutton)
 - [MdvCard 卡片](#mdvcard)
 - [MdvDivider 分割线](#mdvdivider)
@@ -1318,6 +1319,47 @@ MdvChip 的 class／style／dir／lang／hidden 属于外层，id／ARIA／data-
 Chip 不生成隐式表单字段，组模型由业务提交；本轮没有 required、原生字段校验、表单 reset 或自动标签输入 API。菜单、标签编辑器和拖拽排序可在后续复合组件中组合。服务端使用稳定 ID 与一个初始入口；hydration 后整理组入口，并保留已经落在组内的用户焦点。
 
 公共类型：`MdvChipVariant`、`MdvChipColor`、`MdvChipValue`、`MdvChipSetSelection`、`MdvChipSetModelValue`。
+
+## MdvChipButton
+
+`MdvChipButton` 是独立的紧凑操作控件，适用于表格行、工具栏或对话框等空间有限的位置。它沿用 Assist Chip 的语义色、形状与状态反馈，但拥有独立样式，不参与 `MdvChipSet` 的选择和删除行为，也不会更改 `MdvChip` 的外观。
+
+```vue
+<script setup lang="ts">
+import { MdvChipButton } from '@mdv-ui/mdv'
+</script>
+
+<template>
+  <MdvChipButton size="compact" href="/recover-password">
+    找回密码
+  </MdvChipButton>
+  <MdvChipButton size="24px" label-size="12px" padding-inline="8px" :border="false">
+    紧凑操作
+  </MdvChipButton>
+</template>
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `size` | `'standard'`／`'compact'`／`MdvChipButtonLength` | `'standard'` | 调整可见表面高度；支持 CSS 长度或按 px 处理的数字值。交互区域始终为 48px 高 |
+| `labelSize` | `MdvChipButtonLength` | 跟随 `size` 预设；自定义 `size` 时使用 Standard 字级 | 设置标签字号，支持 CSS 长度或按 px 处理的数字值 |
+| `paddingInline` | `MdvChipButtonLength` | 跟随 `size` 预设；自定义 `size` 时使用 16px | 设置逻辑方向的左右内边距，支持 CSS 长度或按 px 处理的数字值 |
+| `label` | `string` | `''` | 默认插槽未提供时显示的文字 |
+| `border` | `boolean` | `true` | 控制可见描边。设为 `false` 时仍保留键盘焦点环 |
+| `color` | `MdvChipButtonColor` | 未设置 | 主题语义色或 `#RGB`／`#RRGGBB` 种子色；省略时保持 Assist 的默认颜色角色 |
+| `disabled` | `boolean` | `false` | 禁用按钮或链接；禁用链接会移除 `href` 并阻止激活 |
+| `href` | `string` | 未设置 | 提供时渲染原生链接，包括空字符串；`target`、`rel`、`download` 等原生属性会透传 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `default` | 可见标签，提供时优先于 `label` 属性 |
+| `leading` | 前置装饰内容，隐藏于辅助技术且不可交互 |
+
+省略 `href` 时组件渲染 `type="button"`，不会意外提交表单。按钮和链接保留原生键盘操作。禁用链接设置 `role="link"`、`aria-disabled="true"` 和 `tabindex="-1"`，且不会保留目标地址。`class`、`style`、`id`、ARIA、`data-*`、原生事件和对应元素属性透传到交互元素。空标签或纯图标内容需要调用方提供 `aria-label` 或 `aria-labelledby`。
+
+Standard 的可见表面高 32px，使用 Label Large 字级、16px 水平内边距、18px 图标和 8px 图文间距。Compact 的可见表面高 28px，使用 Label Medium 字级、10px 水平内边距、14px 图标和 4px 图文间距。两档在布局中均占 48px 高。`size="24px"` 或 `:size="24"` 可将可见表面精确设为 24px；`labelSize` 和 `paddingInline` 可分别自定义字号和左右内边距。组件支持浅色、深色和局部主题、RTL、键盘焦点、强制颜色与减少动态效果，并公开 `focus(options?)` 和 `blur()`。
+
+公共类型：`MdvChipButtonColor`、`MdvChipButtonLength`、`MdvChipButtonSize`。Compact 是面向紧凑布局的 MDV 扩展，标准外观遵循 [Material 3 Chip 规格](https://m3.material.io/components/chips/specs)中的 Assist 方向。
 
 ## MdvSegmentedButton
 

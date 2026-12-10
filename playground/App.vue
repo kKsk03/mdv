@@ -11,6 +11,7 @@ import RadioPlayground from './RadioPlayground.vue'
 import SwitchPlayground from './SwitchPlayground.vue'
 import SliderPlayground from './SliderPlayground.vue'
 import ChipPlayground from './ChipPlayground.vue'
+import ChipButtonPlayground from './ChipButtonPlayground.vue'
 import SegmentedButtonPlayground from './SegmentedButtonPlayground.vue'
 import CardPlayground from './CardPlayground.vue'
 import DividerPlayground from './DividerPlayground.vue'
@@ -102,6 +103,12 @@ const pages = [
     label: 'Chip 纸片',
     description: '对照四类纸片、选择与删除、键盘导航、图标、配色和布局。',
     component: ChipPlayground,
+  },
+  {
+    id: 'chip-button',
+    label: 'ChipButton 纸片按钮',
+    description: '对照独立操作按钮的标准与紧凑尺寸、主题配色、链接和禁用状态。',
+    component: ChipButtonPlayground,
   },
   {
     id: 'segmented-button',

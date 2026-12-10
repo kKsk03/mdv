@@ -10,6 +10,7 @@ export { default as MdvRadioGroup } from './components/MdvRadioGroup.vue'
 export { default as MdvSwitch } from './components/MdvSwitch.vue'
 export { default as MdvSlider } from './components/MdvSlider.vue'
 export { default as MdvChip } from './components/MdvChip.vue'
+export { default as MdvChipButton } from './components/MdvChipButton.vue'
 export { default as MdvChipSet } from './components/MdvChipSet.vue'
 export { default as MdvSegmentedButton } from './components/MdvSegmentedButton.vue'
 export { default as MdvSegmentedButtonItem } from './components/MdvSegmentedButtonItem.vue'
@@ -267,6 +268,11 @@ export type {
   MdvChipValue,
   MdvChipVariant,
 } from './components/chip.types'
+export type {
+  MdvChipButtonColor,
+  MdvChipButtonLength,
+  MdvChipButtonSize,
+} from './components/chip-button.types'
 export type {
   MdvSliderColor,
   MdvSliderModelValue,

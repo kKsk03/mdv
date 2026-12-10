@@ -25,6 +25,7 @@ const checkboxStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperti
 const radioStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
 const switchStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
 const chipStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
+const chipButtonStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
 
 /** Chip 的局部色系；省略 color 时由组件保留官方的中性及 secondary 角色。 */
 export function resolveChipColor(color: unknown): Readonly<CSSProperties> | undefined {
@@ -40,6 +41,21 @@ export function resolveChipColor(color: unknown): Readonly<CSSProperties> | unde
     '--mdv-chip-on-container-color': colors['--mdv-button-on-container-color'],
   })
   chipStyles.set(colors, style)
+  return style
+}
+
+/** ChipButton shares Chip's seed-color roles while keeping its CSS variables private. */
+export function resolveChipButtonColor(color: unknown): Readonly<CSSProperties> | undefined {
+  const colors = resolveChipColor(color)
+  if (!colors) return undefined
+
+  const cached = chipButtonStyles.get(colors)
+  if (cached) return cached
+
+  const style = Object.freeze({
+    '--mdv-chip-button-color': colors['--mdv-chip-color'],
+  })
+  chipButtonStyles.set(colors, style)
   return style
 }
 
