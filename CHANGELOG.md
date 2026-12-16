@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Patch Changes
+
+- 0e69fa0: Remove required asterisks from text field labels while preserving native validation.
+
 ## 0.2.0
 
 ### Minor Changes
