@@ -475,13 +475,13 @@ defineExpose({
         aria-hidden="true"
       >
         <legend v-if="props.label">
-          <span>{{ props.label }}{{ props.label && props.required ? '*' : '' }}</span>
+          <span>{{ props.label }}</span>
         </legend>
       </fieldset>
       <span v-else class="mdv-text-field__state-layer" aria-hidden="true" />
 
       <label v-if="props.label" :for="controlId()" class="mdv-text-field__label">
-        {{ props.label }}<span v-if="props.required" aria-hidden="true">*</span>
+        {{ props.label }}
       </label>
 
       <div class="mdv-text-field__content">

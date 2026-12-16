@@ -42,6 +42,8 @@ describe('MdvTextField', () => {
     })
     expect(input.classes()).not.toContain('custom-field')
     expect(wrapper.get('label').attributes('for')).toBe('profile-name')
+    expect(wrapper.get('label').text()).toBe('姓名')
+    expect(wrapper.get('legend').text()).toBe('姓名')
     const description = wrapper.get('.mdv-text-field__supporting-text')
     const counter = wrapper.get('.mdv-text-field__counter')
     expect(input.attributes('aria-describedby')?.split(' ')).toEqual([
@@ -51,6 +53,15 @@ describe('MdvTextField', () => {
     ])
     expect(counter.text()).toBe('0 / 20')
     expect(input.attributes('aria-invalid')).toBeUndefined()
+  })
+
+  it('preserves native required validation without adding a marker to filled labels', () => {
+    const wrapper = mount(MdvTextField, {
+      props: { variant: 'filled', label: '邮箱', required: true },
+    })
+
+    expect(wrapper.get<HTMLInputElement>('input').element.required).toBe(true)
+    expect(wrapper.get('label').text()).toBe('邮箱')
   })
 
   it('generates distinct ids for multiple fields', () => {
