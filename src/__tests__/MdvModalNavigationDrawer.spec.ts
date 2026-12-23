@@ -348,6 +348,29 @@ describe('MdvModalNavigationDrawer', () => {
     expect(drawer.emitted('closed')?.[1]).toEqual([{ reason: 'swipe' }])
   })
 
+  it('continues a swipe when a child loses pointer capture and cancels when the panel loses it', async () => {
+    const { host, drawer } = example()
+    await open(host)
+    const panel = drawer.get<HTMLElement>('.mdv-modal-navigation-drawer__panel')
+    const row = drawer.get('nav button').element
+    bounds(panel.element)
+
+    pointer(row, 'pointerdown', 300, 0)
+    pointer(window, 'pointermove', 240, 500)
+    pointer(row, 'lostpointercapture', 240, 510)
+    expect(pointer(window, 'pointermove', 60, 1000).defaultPrevented).toBe(true)
+    await nextTick()
+    expect(panel.classes()).toContain('mdv-modal-navigation-drawer__panel--dragging')
+    expect(panel.element.style.transform).toContain('-66.666')
+
+    pointer(panel.element, 'lostpointercapture', 60, 1010)
+    expect(pointer(window, 'pointerup', 60, 1300).defaultPrevented).toBe(false)
+    await flushPromises()
+    expect(panel.classes()).not.toContain('mdv-modal-navigation-drawer__panel--dragging')
+    expect(panel.element.style.transform).toBe('translateX(0%)')
+    expect(drawer.emitted('closed')).toBeUndefined()
+  })
+
   it('accepts a short closing fling without requiring half the drawer width', async () => {
     const { host, drawer } = example()
     await open(host)

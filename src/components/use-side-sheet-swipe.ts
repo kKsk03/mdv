@@ -140,11 +140,11 @@ export function useSideSheetSwipe(options: SwipeOptions) {
     const cancelled = (next: PointerEvent) => {
       if (next.pointerId === pointer?.id) cancel()
     }
+    const edge = pointer.edge
     const lost = (next: PointerEvent) => {
-      if (next.pointerId === pointer?.id) cancel()
+      if (next.target === edge && next.pointerId === pointer?.id) cancel()
     }
     const blur = () => cancel()
-    const edge = pointer.edge
     view.addEventListener('pointermove', move, { passive: false })
     view.addEventListener('pointerup', up)
     view.addEventListener('pointercancel', cancelled)
