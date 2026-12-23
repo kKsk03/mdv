@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+### Patch Changes
+
+- 4681dc0: Fix swipe-to-close in modal navigation drawers when pointer capture transfers from a child element to the drawer panel.
+
 ## 0.2.1
 
 ### Patch Changes
