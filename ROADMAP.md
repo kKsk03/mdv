@@ -23,6 +23,10 @@ Component completion refers to the agreed scope, not every optional Material var
 
 The `MdvChipButton` changes passed the local CI checks: type checking, all 1,036 unit tests, lint, formatting, the library build, and declaration generation. Package consumption and browser validation remain open.
 
+`MdvAvatar` adds reusable identity display for member lists, comments, and profile cards. It uses a native image with shape and size presets and custom dimensions. Consumers can handle image errors through the native `error` event. All six local CI checks passed, including 1,041 unit tests. An isolated Chrome check verified dimensions, circular clipping, a narrow flex layout, and the native image error event.
+
+`MdvAvatarButton` adds a native button wrapper for avatar actions. It preserves the avatar shape and size API, keeps a 48px minimum touch target, provides a 2px default outline with configurable `borderWidth`, forwards native button attributes and events, and leaves accessible naming and image-error fallback to the application. All six local CI checks passed, including 1,045 unit tests. An isolated Chrome check verified native button semantics, touch target sizing, avatar dimensions, shapes, decorative image alternatives, and disabled behavior.
+
 ## Next work
 
 ### Application adoption and feedback
@@ -40,6 +44,8 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Capture frames for [Chromium visited-link painting](https://issues.chromium.org/issues/569257985) during palette and light/dark changes. Check Button links, active Drawer rows, and documentation outline links, including with reduced motion. Verify Drawer and App Bar background synchronization through rapid theme reversals.
 - [ ] Record a target browser and device matrix before expanding compatibility claims. Check real touch and screen-reader behavior, especially pickers, Carousel, comboboxes, navigation, and nested overlays. In composed overlays, verify focus restoration, topmost Escape handling, theme inheritance, scroll locking, positioning under scrolling, resizing, zoom and RTL, and cleanup.
 - [ ] Extend SSR and hydration validation as applications require it, including stable IDs, request isolation, focus, and edits made before hydration. Measure the consuming build when investigating size, separating JavaScript, full CSS, fonts, and dynamic color.
+- [ ] Verify `MdvAvatar` in a consuming application after release and update the documentation site's MDV dependency to a published version that exports it.
+- [ ] Verify `MdvAvatarButton` in a consuming application after release, including menu composition, disabled behavior, keyboard focus, touch target sizing, and image-error handling.
 - [ ] Verify `MdvChipButton` package exports in a consuming project and check the playground layout and interaction in a real browser. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
 
 ### Documentation follow-up
@@ -58,7 +64,7 @@ These items require a concrete use case and a separate scope decision. They are 
 | Table / DataTable                        | Display, sorting, filtering, selection, and whether virtualization is justified.                              |
 | Upload                                   | Ownership of file selection, drag-and-drop, transfer, progress, and errors.                                   |
 | Pagination                               | Page-state and navigation semantics for the consuming application.                                            |
-| Avatar, Skeleton, Empty State            | Repeated application needs and the required visual/semantic scope.                                            |
+| Skeleton, Empty State                    | Repeated application needs and the required visual/semantic scope.                                            |
 | Theme persistence and SSR initialization | Storage ownership, app/request isolation, server initialization, and avoiding a theme flash.                  |
 | Shared interaction infrastructure        | Actual repeated behavior that benefits from extraction; preserve current semantics and regression coverage.   |
 

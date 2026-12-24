@@ -1,0 +1,22 @@
+@layer components {
+  .mdv-avatar {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: var(--mdv-avatar-size);
+    block-size: var(--mdv-avatar-size);
+    max-inline-size: none;
+    flex: none;
+    vertical-align: middle;
+    border-radius: var(--mdv-avatar-radius, var(--mdv-sys-shape-corner-full));
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .mdv-avatar--rounded {
+    border-radius: var(--mdv-avatar-radius, var(--mdv-sys-shape-corner-small));
+  }
+
+  .mdv-avatar--square {
+    border-radius: var(--mdv-avatar-radius, var(--mdv-sys-shape-corner-none));
+  }
+}

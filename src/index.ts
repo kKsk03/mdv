@@ -17,6 +17,14 @@ export { default as MdvSegmentedButtonItem } from './components/MdvSegmentedButt
 export { default as MdvCard } from './components/MdvCard.vue'
 export { default as MdvDivider } from './components/MdvDivider.vue'
 export { default as MdvBadge } from './components/MdvBadge.vue'
+export { default as MdvAvatar } from './components/MdvAvatar.vue'
+export type { MdvAvatarProps, MdvAvatarShape, MdvAvatarSize } from './components/avatar.types'
+export { default as MdvAvatarButton } from './components/MdvAvatarButton.vue'
+export type {
+  MdvAvatarButtonProps,
+  MdvAvatarButtonShape,
+  MdvAvatarButtonSize,
+} from './components/avatar-button.types'
 export { default as MdvList } from './components/MdvList.vue'
 export { default as MdvListItem } from './components/MdvListItem.vue'
 export { default as MdvListSubheader } from './components/MdvListSubheader.vue'

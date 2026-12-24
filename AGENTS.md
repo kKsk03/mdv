@@ -32,6 +32,8 @@ The user requires discussion and confirmation before implementation:
 4. After completing a component, update its current status, relevant open work, and validation limits in `ROADMAP.md`, and keep its API and usage guidance in `COMPONENTS.md` accurate. Do not mark work complete without actual validation results.
 5. Run local validation before handing changes back to the user. The user runs installation, development servers, packaging, Git commits, pushes, and publishing.
 
+When the user asks for a Changeset, provide the proposed English text only. Do not create, stage, or commit a Changeset file unless the user explicitly asks.
+
 ## Directory boundaries
 
 - `src/components/`: public components and necessary component-specific helpers.

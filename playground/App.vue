@@ -16,6 +16,7 @@ import SegmentedButtonPlayground from './SegmentedButtonPlayground.vue'
 import CardPlayground from './CardPlayground.vue'
 import DividerPlayground from './DividerPlayground.vue'
 import BadgePlayground from './BadgePlayground.vue'
+import AvatarPlayground from './AvatarPlayground.vue'
 import ListPlayground from './ListPlayground.vue'
 import ProgressPlayground from './ProgressPlayground.vue'
 import DialogPlayground from './DialogPlayground.vue'
@@ -133,6 +134,12 @@ const pages = [
     label: 'Badge 徽标',
     description: '对照 Small／Large 形态、定位、可访问名称、主题和包裹交互内容。',
     component: BadgePlayground,
+  },
+  {
+    id: 'avatar',
+    label: 'Avatar 头像',
+    description: '对照头像、头像按钮的形状尺寸和徽标组合。',
+    component: AvatarPlayground,
   },
   {
     id: 'list',

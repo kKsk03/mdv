@@ -24,6 +24,8 @@
 - [MdvCard 卡片](#mdvcard)
 - [MdvDivider 分割线](#mdvdivider)
 - [MdvBadge 徽标](#mdvbadge)
+- [MdvAvatar 头像](#mdvavatar)
+- [MdvAvatarButton 头像按钮](#mdvavatarbutton)
 - [MdvList 列表](#mdvlist)
 - [MdvLinearProgress 与 MdvCircularProgress 进度指示器](#mdvlinearprogress-与-mdvcircularprogress)
 - [MdvDialog 对话框](#mdvdialog)
@@ -1720,6 +1722,60 @@ Small 固定为 6px 圆点，不需要 `content`。Large 最小高度为 16px；
 徽标指示器设置 `pointer-events: none`，不会改变包裹按钮、链接或头像的点击范围，也不会创建额外焦点。没有 `aria-label` 时指示器使用 `aria-hidden="true"`，避免重复朗读；提供非空 `aria-label` 后，标签会放在指示器上并使用 `role="img"`。包裹的交互内容仍必须自行提供可访问名称。
 
 `MdvBadge` 只负责显示状态，不提供 loading、hover、pressed、选中模型或删除操作。需要动态数字、隐藏时机或通知读取状态时，由使用方通过 `content` 与 `visible` 绑定业务状态；徽标本身不管理这些状态。
+
+## MdvAvatar
+
+`MdvAvatar` 用于成员列表、评论和个人资料卡，通过原生 `<img>` 居中裁切图片。
+
+```vue
+<script setup lang="ts">
+import { MdvAvatar } from '@mdv-ui/mdv'
+</script>
+
+<template>
+  <MdvAvatar src="/avatars/lin.jpg" alt="林晓" shape="rounded" :size="36" />
+</template>
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | 必填 | 图片地址 |
+| `alt` | `string` | `''` | 图片替代文本。省略或留空时头像作为装饰内容 |
+| `size` | `MdvAvatarSize` | `'m'` | `'s'`、`'m'`、`'l'` 对应 `32px`、`40px`、`56px`。也接受数字像素值或 CSS 长度 |
+| `shape` | `MdvAvatarShape` | `'round'` | `'round'` 为圆形，`'rounded'` 使用 MDV 的小圆角令牌，`'square'` 为直角 |
+| `radius` | `number` 或 `string` | 未设置 | 覆盖形状预设。接受数字像素值或 CSS 圆角值 |
+
+头像旁已有姓名时可以省略 `alt`，避免辅助技术重复朗读。`loading`、`decoding`、`@load` 和 `@error` 等原生属性和事件直接作用于图片。项目可以按需监听 `@error`，自行决定加载失败后的展示。公共类型包括 `MdvAvatarProps`、`MdvAvatarSize` 和 `MdvAvatarShape`。
+
+## MdvAvatarButton
+
+`MdvAvatarButton` 将头像放入原生 `button`，适合打开账户菜单、个人资料或其他头像相关操作。头像图片是装饰内容，按钮名称由调用方通过 `aria-label` 或 `aria-labelledby` 提供。
+
+```vue
+<script setup lang="ts">
+import { MdvAvatarButton } from '@mdv-ui/mdv'
+</script>
+
+<template>
+  <MdvAvatarButton
+    src="/avatars/lin.jpg"
+    aria-label="打开林晓的账户菜单"
+    aria-haspopup="menu"
+  />
+</template>
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | 必填 | 图片地址。图片居中裁切并填满头像区域 |
+| `size` | `MdvAvatarButtonSize` | `'m'` | `'s'`、`'m'`、`'l'` 对应 `32px`、`40px`、`56px` 的头像。也接受数字像素值或 CSS 长度 |
+| `shape` | `MdvAvatarButtonShape` | `'round'` | `'round'` 为圆形，`'rounded'` 使用 MDV 的小圆角令牌，`'square'` 为直角 |
+| `radius` | `number` 或 `string` | 未设置 | 覆盖形状预设。接受数字像素值或 CSS 圆角值 |
+| `borderWidth` | `number` 或 `string` | `2px` | 设置头像描边宽度。数字按像素处理，也接受 CSS 长度 |
+| `type` | `'button'`、`'submit'`、`'reset'` | `'button'` | 原生按钮类型 |
+| `disabled` | `boolean` | `false` | 禁用按钮并保留原生 `disabled` 语义 |
+
+按钮保留至少 `48px` 的触控区域，头像仍按 `size` 控制可见尺寸，默认使用 `2px` 的细描边。`borderWidth` 可以按数字像素值或 CSS 长度自定义描边宽度。`class`、`style`、ARIA、`data-*`、原生按钮属性和事件透传到根 `button`。组件不生成默认的可访问名称，也不提供图片加载失败回退；业务可以自行选择占位图片，或在需要直接监听图片事件时使用 `MdvAvatar`。公共类型包括 `MdvAvatarButtonProps`、`MdvAvatarButtonSize` 和 `MdvAvatarButtonShape`。
 
 ## MdvList
 
