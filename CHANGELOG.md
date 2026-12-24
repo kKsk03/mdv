@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+### Patch Changes
+
+- 43664f6: Add MdvAvatar and MdvAvatarButton with configurable shapes, sizes, radii, 48px interaction targets, ripple feedback, and customizable avatar-button border widths.
+
 ## 0.2.2
 
 ### Patch Changes
