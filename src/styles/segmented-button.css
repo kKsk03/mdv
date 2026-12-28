@@ -23,8 +23,6 @@
   overflow: auto;
   padding: 1px 5px;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
 }
 
 .mdv-segmented-button__items {

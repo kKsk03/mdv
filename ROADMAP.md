@@ -33,6 +33,8 @@ The optional App Bar Scaffold `embeddedDrawer` layout passed all six local CI ch
 
 The Scaffold exposes `embeddedDrawerMarginBlock`, `embeddedDrawerMarginInline`, and `embeddedDrawerRadius` for the embedded page. All six local CI checks passed, including 1,047 tests. Chrome verified custom dimensions of 12px, 20px, and 28px, all three values set to zero, the closing transition from a 20px Drawer track to a 20px page inset, and a page flush against the Rail after closing. The playground follows the three viewport tiers from the [m3ui documentation shell](https://github.com/m3ui-vue/m3ui-vue-docs/blob/main/src/components/layout/AppShell.vue): a docked Drawer and Rail from 1200px, a Rail from 600px to below 1200px, and an App Bar menu below 600px. The menu opens a Modal Drawer below 1200px. Chrome verified the playground across both thresholds.
 
+Scrollbar width, color, and thumb and track styling follow the browser or application CSS. Tabs hide their scrollbar, and Drawer and Rail reserve a stable gutter. All six local CI checks passed, including 1,047 unit tests. Compiling the public theme and component styles with Tailwind confirmed that the only scrollbar-specific rules are the Tabs hiding rules and the two navigation gutters. Browser rendering remains unverified.
+
 ## Next work
 
 ### Application adoption and feedback

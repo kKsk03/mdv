@@ -324,7 +324,7 @@ const dateLabels = {
 
 单日额外提供 `label`、`name`；范围提供 `startLabel`／`endLabel`、`startName`／`endName`。未提供 `label` 时仅使用调用方提供的 `labels.dateLabel`／`labels.startLabel`／`labels.endLabel`；两者均缺失时不显示字段标签。默认 auto 在小于 600 CSS px 的窗口使用全屏 Modal，宽屏单日为 Docked、范围为 Modal；显式布局不受此阈值限制。尺寸、布局和视图切换保留未提交草稿，不隐式确认。
 
-Docked 提供独立的月份／年份导航与纵向下拉列表，入口在日历与列表之间切换时保持宽度和位置；补齐浅色月外日期，选择月外日期会转到对应月份。Modal 单日使用本地化星期、月份和日期作为大标题，合并的月年入口打开三列年份选择；选择列表与底部取消／确定之间显示分割线。年份列表和范围月份的滚动条贴着面板边缘，内容保留左右留白。范围日历使用顶部关闭／保存、简短范围标题及固定星期行，月份纵向滚动。全屏保留顶部关闭／保存，日历内容按可用宽度适配。面板内的滚动区域统一使用跟随局部主题的细滚动条与透明轨道。
+Docked 提供独立的月份／年份导航与纵向下拉列表，入口在日历与列表之间切换时保持宽度和位置；补齐浅色月外日期，选择月外日期会转到对应月份。Modal 单日使用本地化星期、月份和日期作为大标题，合并的月年入口打开三列年份选择；选择列表与底部取消／确定之间显示分割线。年份列表和范围月份的滚动条贴着面板边缘，内容保留左右留白。范围日历使用顶部关闭／保存、简短范围标题及固定星期行，月份纵向滚动。全屏保留顶部关闭／保存，日历内容按可用宽度适配。
 
 无效或不完整的日期范围会阻止保存。`labels` 中对应的校验说明在日历视图中提供给辅助技术，在输入视图中显示。取消、确定、保存按钮缺少对应文案时显示图标。
 
@@ -699,7 +699,7 @@ const quantity = ref<string | number>('')
 
 聚焦、有值或浏览器自动填充时标签浮动。描边外观使用透明背景和真实边框缺口；缺口直接开合，标签保留上浮／收回过渡。点击框内边缘或留白也可聚焦，插槽中的独立交互元素保留自身操作。
 
-多行输入从整个框的角落原生竖向缩放。textarea 的滚动区域从边框内缘开始，文字仍保留原有上边距；textarea 跨过尾部操作列，滚动条使用细宽度、主题 outline 色和透明轨道，仅在本组件内生效。滚动条与缩放手柄贴近框缘并位于边线内侧，聚焦时随边线加粗向内移动；尾部操作的触控范围留在滚动条内侧。Filled 多行底部同样预留完整的缩放区域，避免滚动条与手柄重叠。图标、前后缀与尾部操作保持顶部对齐，辅助文字和计数位于框外。`rows` 决定初始行数，禁用时关闭拖动；类型选择器、自动增高和富文本不在该组件范围内。
+多行输入从整个框的角落原生竖向缩放。textarea 的滚动区域从边框内缘开始，文字仍保留原有上边距，滚动区域跨过尾部操作列。滚动条与缩放手柄贴近框缘并位于边线内侧，聚焦时随边线加粗向内移动；尾部操作的触控范围留在滚动条内侧。Filled 多行底部同样预留完整的缩放区域，避免滚动条与手柄重叠。图标、前后缀与尾部操作保持顶部对齐，辅助文字和计数位于框外。`rows` 决定初始行数，禁用时关闭拖动；类型选择器、自动增高和富文本不在该组件范围内。
 
 ### 值、事件与原生属性
 
@@ -2210,7 +2210,7 @@ function confirmSelection(event: MdvMenuSelectEvent) {
 
 Baseline 固定使用 standard 配色和布局。默认 Expressive 使用 16px 容器圆角，状态背景与至少 48px 高的整行点击目标分离，并在行内四周内缩 2px；菜单视口另有 2px 内边距，因此状态层距面板边缘约 4px。selected 状态层使用 12px 圆角。官方 Expressive 尺寸图标注 48dp 项目尺寸，而 Common token 表列出 44dp 高度；两者关系没有明确说明，MDV 保留至少 48px 点击目标，不从这项差异推导更多纵向间距。Baseline 为 4px 容器圆角、48px 最小条目高度和 24px 图标，其状态层铺满条目。两套均保留菜单阴影；辅助文字和长标签可让条目自然增高。
 
-`grouped` 是对官方分隔表面外观的 Web 实现：把直接内容放进 `MdvMenuGroup`，短菜单使用 2px 组间隙、8px 分组圆角及 2px 组内留白；状态层在整行点击目标内仍保持 2px 内缩。高度不足需要滚动时改用连续容器和分隔线。菜单本地使用细滚动条，不修改全局滚动条。可通过 style 的 `width`、`max-width` 及 `--mdv-menu-max-height` 调整尺寸，仍受视口可用空间限制。
+`grouped` 是对官方分隔表面外观的 Web 实现：把直接内容放进 `MdvMenuGroup`，短菜单使用 2px 组间隙、8px 分组圆角及 2px 组内留白；状态层在整行点击目标内仍保持 2px 内缩。高度不足需要滚动时改用连续容器和分隔线。可通过 style 的 `width`、`max-width` 及 `--mdv-menu-max-height` 调整尺寸，仍受视口可用空间限制。
 
 `#trigger="{ triggerProps, open, close }"` 中，`open` 是当前展开布尔值，`close()` 请求关闭。把完整 `triggerProps` 通过 `v-bind` 绑定到一个原生元素或单个原生根元素的 Vue 组件，包括 ref、ID、ARIA 和监听器；适用于 MdvButton／MdvIconButton。非原生可聚焦的右键区域需自行设置 `tabindex="0"`。
 
@@ -2484,7 +2484,7 @@ function save() {
 
 ## MdvBottomSheet
 
-两款组件分别处理模态浮层和 Standard 页面布局。当前约定范围已完成项目检查与用户验收，包含局部滚动条和全高按钮修订；真实包消费另行验证。
+两款组件分别处理模态浮层和 Standard 页面布局。当前约定范围已完成项目检查与用户验收，包含全高按钮修订；真实包消费另行验证。
 
 ```vue
 <script setup lang="ts">
@@ -2587,7 +2587,7 @@ Scaffold 作用于有明确高度的页面区域；默认 `height:100%`，父级
 
 容器使用 surface-container-low、elevation 1、顶部 28px 圆角和直角底部；手柄 32×4px、40% on-surface-variant，上下各 22px，交互区 48px；键盘焦点使用 secondary、3px 描边与 2px offset。默认最大宽 640px；窄屏顶部留白 72px，宽度超过 640px 时顶部和左右留白 56px。Scaffold 依据自身容器宽度切换。正文默认水平留白 24px 是 MDV 内容布局约定。
 
-面板正文和 Scaffold 主区域使用局部细滚动条，滑块为 outline 主题色、轨道透明，保留浏览器原生滚动行为；不会设置全局滚动条样式。
+面板正文和 Scaffold 主区域使用浏览器原生滚动。
 
 Specs 的宽屏测量图仍标注顶部 72，而表格／替代文本为 56；此实现采用表格的宽屏值。32% 遮罩沿用 MDV 既有模态方案，不将其描述为当前 Bottom Sheet 令牌表的独立硬性数值。`minimized.shape=0` 不套用于普通 partial。
 
@@ -2672,7 +2672,7 @@ Modal 的面向主内容侧有 12px 手势边缘。横向拖向隐藏方向后�
 
 Standard 使用 surface、elevation 0、贴边直角；Modal 使用 surface-container-low、elevation 1、朝内容侧 16px 圆角。分离时均为四角 16px。标题使用 title-large（22／28px、400、on-surface-variant），常规内边距 24px、顶部元素间隔 12px；返回按钮起始边距 16px。操作区起始侧对齐，上方 16px、下方 24px，按钮保留自然宽度并可换行。
 
-正文使用局部 thin／outline／透明轨道滚动条，不改变全局滚动条。Modal 的 class／普通 style 作用于面板，CSS 变量同时放在原生 dialog；ARIA、dir 等原生属性作用于 dialog。Standard 的 class／style／dir 作用于布局根节点，`aria-*` 作用于侧边 dialog；不输出 `aria-modal`。无标题时可通过 aria-label 自定义名称。
+Modal 的 class／普通 style 作用于面板，CSS 变量同时放在原生 dialog；ARIA、dir 等原生属性作用于 dialog。Standard 的 class／style／dir 作用于布局根节点，`aria-*` 作用于侧边 dialog；不输出 `aria-modal`。无标题时可通过 aria-label 自定义名称。
 
 尺寸遵循当前 Specs 的 256dp 默认宽度令牌及 400dp 最大宽度表。外围分隔线按组件 divider 令牌使用 outline，内部线为 outline-variant；官网颜色图对外围线标注 outline-variant，与该组件令牌存在差异。32% 遮罩沿用 MDV 已有模态方案。两款不自动按断点互换，由应用选择适合布局的类型。
 
@@ -3102,7 +3102,7 @@ default／label／icon 插槽读取 `{ expanded }`。default 可嵌套 Item 或 
 
 默认宽 360px，朝内容侧两角 16px。Standard 和 Modal 面板均使用 surface-container。Standard 无阴影，Modal 使用 elevation 1 和 32% scrim 遮罩。项目最小高 56px，两侧各 12px，胶囊内水平 16px；图标 24px、图文间距 12px。标签与计数 label-large（14／20、500、tracking 0.1px），active 标签 700；字号增大时行高随内容增长。
 
-active 背景 secondary-container，文字／图标 on-secondary-container；未选中及尾计数 on-surface-variant。整行胶囊 hover 8%、focus／pressed 10%，焦点 secondary／3px／offset -3px。分隔线按内容边界两侧 28px 对齐，仅用于分组。内容区独立滚动并使用局部 thin 滚动条；支持浅深、局部令牌、动态主题、RTL、reduced-motion 和 forced-colors，不额外提供 color API。
+active 背景 secondary-container，文字／图标 on-secondary-container；未选中及尾计数 on-surface-variant。整行胶囊 hover 8%、focus／pressed 10%，焦点 secondary／3px／offset -3px。分隔线按内容边界两侧 28px 对齐，仅用于分组。内容区独立滚动；支持浅深、局部令牌、动态主题、RTL、reduced-motion 和 forced-colors，不额外提供 color API。
 
 The list reserves a gutter for classic scrollbars so expanding and collapsing a group cannot change the available row width. Overlay scrollbars do not reserve space.
 

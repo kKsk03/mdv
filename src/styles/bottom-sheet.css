@@ -169,11 +169,6 @@
   overflow: auto;
   overscroll-behavior-y: contain;
 }
-.mdv-bottom-sheet__content,
-.mdv-bottom-sheet-scaffold__main {
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
-}
 .mdv-bottom-sheet__body {
   padding: 0 24px max(24px, env(safe-area-inset-bottom));
 }

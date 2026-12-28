@@ -31,8 +31,6 @@
   margin: -5px;
   overflow: auto;
   padding: 5px;
-  scrollbar-color: var(--mdv-sys-color-outline-variant) transparent;
-  scrollbar-width: thin;
 }
 
 .mdv-button-group--full-width > .mdv-button-group__viewport {

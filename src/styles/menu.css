@@ -85,8 +85,6 @@
     overscroll-behavior: contain;
     border-radius: inherit;
     padding: var(--mdv-menu-surface-inset);
-    scrollbar-color: var(--mdv-sys-color-outline) transparent;
-    scrollbar-width: thin;
   }
 
   .mdv-menu--scrolling > .mdv-menu__viewport {

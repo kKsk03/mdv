@@ -141,8 +141,6 @@
   overscroll-behavior: contain;
   border-radius: inherit;
   padding: var(--mdv-select-menu-surface-inset);
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
-  scrollbar-width: thin;
 }
 
 .mdv-select-control__viewport > [role='listbox'] {

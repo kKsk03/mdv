@@ -204,11 +204,6 @@ textarea.mdv-text-field__input {
   padding-inline: 0;
 }
 
-.mdv-text-field--multiline textarea.mdv-text-field__input {
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
-  scrollbar-width: thin;
-}
-
 .mdv-text-field--multiline.mdv-text-field--has-trailing .mdv-text-field__input,
 .mdv-text-field--multiline.mdv-text-field--has-suffix .mdv-text-field__input {
   padding-inline-end: 56px;

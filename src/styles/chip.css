@@ -411,8 +411,6 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
 }
 
 .mdv-chip-set:focus-visible {

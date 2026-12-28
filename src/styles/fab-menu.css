@@ -155,8 +155,6 @@
   overflow: hidden auto;
   padding: 6px 6px 64px;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline-variant) transparent;
 }
 .mdv-fab-menu__viewport[hidden] {
   display: none;

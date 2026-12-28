@@ -27,8 +27,6 @@
     overflow-wrap: anywhere;
     white-space: normal;
     box-shadow: none;
-    scrollbar-width: thin;
-    scrollbar-color: currentColor transparent;
   }
 
   .mdv-tooltip::backdrop,

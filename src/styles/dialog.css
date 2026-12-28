@@ -113,8 +113,6 @@
   padding: 24px;
   overflow: auto;
   color: var(--mdv-sys-color-on-surface-variant);
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
   overscroll-behavior: contain;
 }
 

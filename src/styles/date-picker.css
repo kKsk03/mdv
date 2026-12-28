@@ -108,12 +108,6 @@
   box-shadow: var(--mdv-sys-elevation-level-3);
   overscroll-behavior: contain;
 }
-.mdv-date-picker__surface,
-.mdv-date-calendar__viewport,
-.mdv-date-calendar__chooser {
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
-}
 .mdv-date-picker__layer--modal .mdv-date-picker__surface {
   min-height: 0;
   background: transparent;

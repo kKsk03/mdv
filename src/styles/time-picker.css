@@ -38,8 +38,6 @@
   max-height: calc(100dvh - 48px);
   border-radius: inherit;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
   overscroll-behavior: contain;
 }
 .mdv-time-picker__layer:not(.mdv-time-picker__layer--input) .mdv-time-picker__sheet {

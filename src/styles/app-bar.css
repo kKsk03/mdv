@@ -146,8 +146,6 @@
   flex: 1;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline-variant) transparent;
 }
 
 .mdv-app-bar-scaffold__canvas {

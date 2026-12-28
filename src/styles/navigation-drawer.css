@@ -88,19 +88,6 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--mdv-sys-color-on-surface-variant) 40%, transparent)
-    transparent;
-}
-.mdv-navigation-drawer__scroll::-webkit-scrollbar {
-  width: 6px;
-}
-.mdv-navigation-drawer__scroll::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--mdv-sys-color-on-surface-variant) 40%, transparent);
-}
-.mdv-navigation-drawer__scroll::-webkit-scrollbar-track {
-  background: transparent;
 }
 .mdv-navigation-drawer__list {
   margin: 0;

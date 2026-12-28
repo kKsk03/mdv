@@ -194,8 +194,6 @@
   padding-block: 8px;
   background: var(--mdv-sys-color-surface-container-high);
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline-variant) transparent;
 }
 
 .mdv-search-dialog__results:focus-visible {

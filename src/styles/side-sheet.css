@@ -206,12 +206,6 @@
   inset-inline-start: auto;
   inset-inline-end: 0;
 }
-.mdv-side-sheet__panel,
-.mdv-side-sheet__content,
-.mdv-side-sheet-scaffold__main {
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline) transparent;
-}
 .mdv-side-sheet__content:focus-visible,
 .mdv-side-sheet-scaffold__main:focus-visible {
   outline: 3px solid var(--mdv-sys-color-secondary);

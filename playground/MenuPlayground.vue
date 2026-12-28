@@ -239,7 +239,7 @@ function cancelSelection(event: MdvMenuSelectEvent) {
               v-for="n in 8"
               :key="n"
               :label="`项目 ${n}：较长中文标题与辅助说明`"
-              supporting-text="滚动时应显示细滚动条"
+              supporting-text="高度不足时可滚动查看所有项目"
               @select="action(`项目 ${n}`)"
           /></MdvMenuGroup>
           <MdvMenuGroup label="其他操作"

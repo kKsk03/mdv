@@ -513,8 +513,6 @@ function acceptExpanded(value: boolean) {
   overflow: auto;
   overscroll-behavior: contain;
   padding-bottom: 104px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mdv-sys-color-outline-variant) transparent;
 }
 .toolbar-scroll-content:focus-visible {
   outline: 3px solid var(--mdv-sys-color-secondary);
