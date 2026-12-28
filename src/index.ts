@@ -28,6 +28,7 @@ export type {
 export { default as MdvList } from './components/MdvList.vue'
 export { default as MdvListItem } from './components/MdvListItem.vue'
 export { default as MdvListSubheader } from './components/MdvListSubheader.vue'
+export { default as MdvVirtualList } from './components/MdvVirtualList.vue'
 export { default as MdvLinearProgress } from './components/MdvLinearProgress.vue'
 export { default as MdvCircularProgress } from './components/MdvCircularProgress.vue'
 export { default as MdvLoadingIndicator } from './components/MdvLoadingIndicator.vue'

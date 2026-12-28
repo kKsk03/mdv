@@ -18,6 +18,7 @@ import DividerPlayground from './DividerPlayground.vue'
 import BadgePlayground from './BadgePlayground.vue'
 import AvatarPlayground from './AvatarPlayground.vue'
 import ListPlayground from './ListPlayground.vue'
+import VirtualListPlayground from './VirtualListPlayground.vue'
 import ProgressPlayground from './ProgressPlayground.vue'
 import DialogPlayground from './DialogPlayground.vue'
 import FullscreenDialogPlayground from './FullscreenDialogPlayground.vue'
@@ -146,6 +147,12 @@ const pages = [
     label: 'List 列表',
     description: '对照标准与 segmented 列表、行高、插槽、选择、分隔线和 RTL。',
     component: ListPlayground,
+  },
+  {
+    id: 'virtual-list',
+    label: 'VirtualList 虚拟列表',
+    description: '检查万行列表的挂载数量、快速滚动和触底分页。',
+    component: VirtualListPlayground,
   },
   {
     id: 'progress',

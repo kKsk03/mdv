@@ -83,7 +83,16 @@ const surface = useTemplateRef<HTMLSpanElement>('surface')
 const itemId = 'mdv-list-item-' + useId()
 const headlineId = itemId + '-headline'
 const supportingId = itemId + '-supporting'
-const outerKeys = new Set(['class', 'style', 'dir', 'lang', 'hidden', 'inert'])
+const outerKeys = new Set([
+  'class',
+  'style',
+  'dir',
+  'lang',
+  'hidden',
+  'inert',
+  'aria-posinset',
+  'aria-setsize',
+])
 const activationListener =
   /^on(?:click|auxclick|dblclick|keydown|keyup|keypress)(?:once|capture|passive)*$/i
 

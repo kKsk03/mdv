@@ -16,6 +16,25 @@
   padding: 8px;
 }
 
+.mdv-virtual-list {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overflow-anchor: none;
+}
+
+.mdv-virtual-list__items {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+
+.mdv-virtual-list__items > .mdv-virtual-list__item {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+}
+
 .mdv-list-item {
   --mdv-list-item-height: 56px;
   --mdv-list-item-background: transparent;

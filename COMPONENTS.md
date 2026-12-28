@@ -27,6 +27,7 @@
 - [MdvAvatar 头像](#mdvavatar)
 - [MdvAvatarButton 头像按钮](#mdvavatarbutton)
 - [MdvList 列表](#mdvlist)
+- [MdvVirtualList 虚拟列表](#mdvvirtuallist)
 - [MdvLinearProgress 与 MdvCircularProgress 进度指示器](#mdvlinearprogress-与-mdvcircularprogress)
 - [MdvDialog 对话框](#mdvdialog)
 - [MdvFullscreenDialog 全屏对话框](#mdvfullscreendialog)
@@ -1926,7 +1927,101 @@ Standard 的 `full-width` 分隔线铺满相邻条目之间，`inset` 随 leadin
 
 ### 当前范围
 
-当前版本不包含可展开树形列表、拖拽排序、滑动操作、虚拟列表或 sticky subheader。这些能力按独立方案推进。
+大量等高数据使用 [MdvVirtualList](#mdvvirtuallist)。可展开树形列表、拖拽排序、滑动操作和 sticky subheader 按独立方案推进。
+
+## MdvVirtualList
+
+用于纵向展示大量等高数据。组件根据滚动位置挂载视口内的行，并在上下各预渲染 5 行。滚动区域按已加载的全部数据计算。每一行可以复用 `MdvListItem` 的内容、样式和原生链接或按钮行为。
+
+```vue
+<script setup lang="ts">
+import { MdvListItem, MdvVirtualList } from '@mdv-ui/mdv'
+
+const items = Array.from({ length: 10_000 }, (_, index) => ({
+  id: index + 1,
+  name: `记录 ${index + 1}`,
+}))
+</script>
+
+<template>
+  <MdvVirtualList
+    :items="items"
+    item-key="id"
+    :item-height="56"
+    aria-label="记录列表"
+    style="max-height: 560px"
+  >
+    <template #item="{ item }">
+      <MdvListItem :headline="item.name" />
+    </template>
+  </MdvVirtualList>
+</template>
+```
+
+### 属性与插槽
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `readonly T[]` | 必填 | 已加载的数据，按数组顺序展示 |
+| `itemKey` | 字段名或 `(item: T) => string \| number` | 必填 | 每行的稳定唯一标识。使用记录 ID，避免使用随排序变化的索引 |
+| `itemHeight` | `number` | 必填 | 每行的实际高度，单位为 CSS px，传入大于 0 的有限值 |
+| `hasMore` | `boolean` | `false` | 后端还有更多数据时启用下一页通知 |
+| `loading` | `boolean` | `false` | 请求进行中时暂停下一页通知 |
+| `loadMoreThreshold` | `number` | `200` | 视口底部距离已加载数据末尾多少 CSS px 时请求下一页 |
+
+| 插槽 | 参数 | 用途 |
+| --- | --- | --- |
+| `item` | `{ item, index }` | 渲染一个 `MdvListItem` 或原生 `li`。`index` 从 0 开始，表示在已加载数据中的位置 |
+| `empty` | — | 数据为空且 `loading` 为 `false` 时展示空状态 |
+| `footer` | — | 列表数据下方的首屏和续页加载指示、重试或结束提示 |
+
+组件根元素是滚动容器，通过 CSS 的 `height` 或 `max-height` 限定高度，并用 `aria-label` 或 `aria-labelledby` 提供名称。虚拟列表用 `itemHeight` 统一设置每一行的高度以及 `MdvListItem` 的最小高度。可用普通列表的 56、72、88px 作为单行、两行和三行内容的起点。为自定义内容和媒体选择足够容纳最高一行的固定高度。
+
+滚动容器可聚焦并支持原生键盘滚动。获得焦点的行在滚出视口后保持挂载，行的可访问位置按已加载数据计算。首版覆盖普通列表，混合行高、分组、分段布局和列表级单选／多选另行设计。
+
+### 触底加载
+
+列表发出的 `load-more` 事件没有参数。首屏由业务发起请求。已有数据且 `hasMore` 为 `true`、`loading` 为 `false` 时，在视口接近数据末尾后，同一个数据长度只自动通知一次。追加成功会重新判断距离，短页填不满视口时可以继续加载。
+
+```ts
+import refresh from '@iconify-icons/material-symbols/refresh'
+import { MdvIcon, MdvIconButton, MdvListItem, MdvLoadingIndicator, MdvVirtualList } from '@mdv-ui/mdv'
+```
+
+```vue
+<MdvVirtualList
+  :key="queryKey"
+  :items="items"
+  item-key="id"
+  :item-height="56"
+  :has-more="hasMore"
+  :loading="loading"
+  aria-label="搜索结果"
+  style="height: 560px"
+  @load-more="loadNextPage"
+>
+  <template #item="{ item }">
+    <MdvListItem :headline="item.name" />
+  </template>
+  <template #empty>
+    <p v-if="!error">暂无结果</p>
+  </template>
+  <template #footer>
+    <div v-if="hasMore || loading || error" class="flex min-h-16 items-center justify-center">
+      <MdvLoadingIndicator
+        v-if="loading"
+        :size="32"
+        :label="items.length ? '正在加载更多结果' : '正在加载结果'"
+      />
+      <MdvIconButton v-else-if="error" variant="standard" aria-label="重试加载" @click="loadNextPage">
+        <MdvIcon :icon="refresh" />
+      </MdvIconButton>
+    </div>
+  </template>
+</MdvVirtualList>
+```
+
+`loadNextPage` 由业务实现。请求期间设置 `loading` 并防止并发请求，按稳定 ID 去重后追加结果，再根据接口返回更新游标及 `hasMore`。失败时保留当前数据和滚动位置，由重试按钮调用相同的函数。筛选或排序改变时，及时丢弃旧查询的响应，并更新 `queryKey` 重置滚动位置和自动加载状态。
 
 ## MdvLinearProgress 与 MdvCircularProgress
 

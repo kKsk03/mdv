@@ -35,6 +35,10 @@ The Scaffold exposes `embeddedDrawerMarginBlock`, `embeddedDrawerMarginInline`, 
 
 Scrollbar width, color, and thumb and track styling follow the browser or application CSS. Tabs hide their scrollbar, and Drawer and Rail reserve a stable gutter. All six local CI checks passed, including 1,047 unit tests. Compiling the public theme and component styles with Tailwind confirmed that the only scrollbar-specific rules are the Tabs hiding rules and the two navigation gutters. Browser rendering remains unverified.
 
+`MdvVirtualList` adds fixed-height vertical rendering for large data sets with an item slot that can render `MdvListItem`. It can notify the application when scrolling approaches the end of the loaded rows. The application owns page requests, cursor state, and retry controls. The first release covers ordinary list content, links, and buttons. Mixed heights, grouping, segmented layout, and listbox selection need separate designs.
+
+All six local CI checks passed, including 1,051 unit tests, on Node 24.23.0 and pnpm 12.14.0. In Chrome, the Playground displayed 10,000 rows with up to 22 mounted during the tested scroll sequence. It preserved row focus, supported keyboard scrolling and activation, and verified short-page loading, retry, scroll position during append, and stopping on the final page. A separate Vue application passed type checking and rendered the component in Chrome using staged package exports and CSS. Packed installation, real touch, and screen-reader behavior remain open.
+
 ## Next work
 
 ### Application adoption and feedback
@@ -57,6 +61,8 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Verify `MdvChipButton` package exports in a consuming project and check the playground layout and interaction in a real browser. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
 
 ### Documentation follow-up
+
+- [ ] Add a bilingual `MdvVirtualList` guide with examples for 10,000 local rows and cursor pagination once the documentation site uses a published version that exports the component.
 
 - [ ] Add the three embedded Scaffold dimension props to the bilingual documentation API and live example once the site uses a published version that includes them.
 
