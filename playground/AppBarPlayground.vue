@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import menu from '@iconify-icons/material-symbols/menu'
 import arrowBack from '@iconify-icons/material-symbols/arrow-back'
 import search from '@iconify-icons/material-symbols/search'
@@ -17,6 +17,7 @@ import {
   MdvIconButton,
   MdvMenu,
   MdvMenuItem,
+  MdvModalNavigationDrawer,
   MdvNavigationDrawer,
   MdvNavigationDrawerItem,
   MdvNavigationRail,
@@ -52,11 +53,31 @@ const boundaryTitle = ref('给下一次旅程，留一点想象的空间')
 const shortTitle = ref('下一次旅程')
 const localScrolled = ref(false)
 const followWindow = ref(false)
-const navigation = ref<'rail' | 'drawer' | 'rail-drawer'>('rail')
+const navigation = ref<'responsive' | 'rail' | 'drawer' | 'rail-drawer'>('responsive')
+const standardDrawerQuery =
+  typeof window === 'undefined' ? undefined : window.matchMedia?.('(min-width: 1200px)')
+const railQuery =
+  typeof window === 'undefined' ? undefined : window.matchMedia?.('(min-width: 600px)')
+const wideViewport = ref(standardDrawerQuery?.matches ?? false)
+const railViewport = ref(railQuery?.matches ?? false)
+const responsiveNavigation = computed(() => navigation.value === 'responsive')
 const hasDrawer = computed(() => navigation.value !== 'rail')
-const drawerOpen = ref(false)
+const hasRail = computed(
+  () => navigation.value !== 'drawer' && (!responsiveNavigation.value || railViewport.value),
+)
+const useModalDrawer = computed(() => responsiveNavigation.value && !wideViewport.value)
+const drawerOpen = ref(true)
+const modalDrawerOpen = ref(false)
+const standardDrawerOpen = computed(() => !useModalDrawer.value && drawerOpen.value)
 const embeddedDrawer = ref(true)
+const embeddedDrawerMarginBlock = ref<number | ''>('')
+const embeddedDrawerMarginInline = ref<number | ''>('')
+const embeddedDrawerRadius = ref<number | ''>('')
 const destination = ref('home')
+const destinations = [
+  { value: 'home', label: '首页', icon: home },
+  { value: 'settings', label: '设置', icon: settings },
+]
 const dialogOpen = ref(false)
 const rows = Array.from({ length: 24 }, (_, index) => ({
   id: index + 1,
@@ -66,6 +87,30 @@ const rows = Array.from({ length: 24 }, (_, index) => ({
 
 function backToTop() {
   scroller.value?.contentElement?.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function syncNavigationViewport() {
+  wideViewport.value = standardDrawerQuery?.matches ?? false
+  railViewport.value = railQuery?.matches ?? false
+}
+
+onMounted(() => {
+  standardDrawerQuery?.addEventListener('change', syncNavigationViewport)
+  railQuery?.addEventListener('change', syncNavigationViewport)
+  syncNavigationViewport()
+})
+onBeforeUnmount(() => {
+  standardDrawerQuery?.removeEventListener('change', syncNavigationViewport)
+  railQuery?.removeEventListener('change', syncNavigationViewport)
+})
+
+watch(useModalDrawer, (useModal) => {
+  if (!useModal) modalDrawerOpen.value = false
+})
+
+function toggleDrawer() {
+  if (useModalDrawer.value) modalDrawerOpen.value = !modalDrawerOpen.value
+  else drawerOpen.value = !drawerOpen.value
 }
 </script>
 
@@ -314,58 +359,103 @@ function backToTop() {
       <label class="grid max-w-xs gap-2 text-mdv-label-large">
         导航布局
         <select v-model="navigation" class="playground-control">
+          <option value="responsive">响应式（随视口）</option>
           <option value="rail">Navigation Rail</option>
           <option value="drawer">Navigation Drawer</option>
           <option value="rail-drawer">Navigation Rail + Drawer</option>
         </select>
       </label>
+      <p v-if="responsiveNavigation" class="text-mdv-body-medium text-mdv-on-surface-variant">
+        视口低于 1200px 时收起标准抽屉，低于 600px 时隐藏导航轨。可以从应用栏打开模态抽屉。
+      </p>
       <div v-if="hasDrawer" class="flex flex-wrap items-center gap-4">
         <MdvButton
+          v-if="!useModalDrawer"
           variant="text"
           aria-controls="app-bar-preview-drawer"
-          :aria-expanded="drawerOpen"
-          @click="drawerOpen = !drawerOpen"
+          :aria-expanded="standardDrawerOpen"
+          @click="toggleDrawer"
           >切换抽屉</MdvButton
         >
         <MdvCheckbox v-model="embeddedDrawer" label="桌面嵌入布局" />
+        <template v-if="embeddedDrawer">
+          <label class="grid w-36 gap-2 text-mdv-label-large">
+            块轴间距（px）
+            <input
+              v-model="embeddedDrawerMarginBlock"
+              class="playground-control min-w-0"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="8"
+            />
+          </label>
+          <label class="grid w-36 gap-2 text-mdv-label-large">
+            行内间距（px）
+            <input
+              v-model="embeddedDrawerMarginInline"
+              class="playground-control min-w-0"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="8"
+            />
+          </label>
+          <label class="grid w-36 gap-2 text-mdv-label-large">
+            页面圆角（px）
+            <input
+              v-model="embeddedDrawerRadius"
+              class="playground-control min-w-0"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="主题默认"
+            />
+          </label>
+        </template>
       </div>
       <div
         class="flex h-[30rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
         :dir="rtl ? 'rtl' : 'ltr'"
       >
-        <MdvNavigationRail v-if="navigation !== 'drawer'" aria-label="组合示例导航">
+        <MdvNavigationRail v-if="hasRail" aria-label="组合示例导航">
           <MdvNavigationRailItem
-            label="首页"
-            :active="destination === 'home'"
-            @click="destination = 'home'"
+            v-for="item in destinations"
+            :key="item.value"
+            :label="item.label"
+            :active="destination === item.value"
+            @click="destination = item.value"
           >
-            <template #icon><MdvIcon :icon="home" /></template>
-          </MdvNavigationRailItem>
-          <MdvNavigationRailItem
-            label="设置"
-            :active="destination === 'settings'"
-            @click="destination = 'settings'"
-          >
-            <template #icon><MdvIcon :icon="settings" /></template>
+            <template #icon><MdvIcon :icon="item.icon" /></template>
           </MdvNavigationRailItem>
         </MdvNavigationRail>
         <MdvNavigationDrawer
           v-if="hasDrawer"
           id="app-bar-preview-drawer"
-          v-model="drawerOpen"
+          :model-value="standardDrawerOpen"
           aria-label="组合示例抽屉"
+          @update:model-value="drawerOpen = $event"
         >
           <MdvNavigationDrawerItem
-            label="首页"
-            :active="destination === 'home'"
-            @click="destination = 'home'"
+            v-for="item in destinations"
+            :key="item.value"
+            :label="item.label"
+            :active="destination === item.value"
+            @click="destination = item.value"
           >
-            <template #icon><MdvIcon :icon="home" /></template>
+            <template #icon><MdvIcon :icon="item.icon" /></template>
           </MdvNavigationDrawerItem>
         </MdvNavigationDrawer>
         <MdvAppBarScaffold
           class="min-w-0 flex-1"
           :embedded-drawer="embeddedDrawer"
+          :embedded-drawer-margin-block="
+            embeddedDrawerMarginBlock === '' ? undefined : embeddedDrawerMarginBlock
+          "
+          :embedded-drawer-margin-inline="
+            embeddedDrawerMarginInline === '' ? undefined : embeddedDrawerMarginInline
+          "
+          :embedded-drawer-radius="embeddedDrawerRadius === '' ? undefined : embeddedDrawerRadius"
           :content-attrs="{ 'aria-label': '导航组合正文' }"
         >
           <template #appbar>
@@ -379,10 +469,13 @@ function backToTop() {
               <template v-if="hasDrawer" #leading>
                 <MdvIconButton
                   variant="standard"
-                  aria-label="切换导航抽屉"
-                  aria-controls="app-bar-preview-drawer"
-                  :aria-expanded="drawerOpen"
-                  @click="drawerOpen = !drawerOpen"
+                  :aria-label="useModalDrawer ? '打开导航抽屉' : '切换导航抽屉'"
+                  :aria-controls="
+                    useModalDrawer ? 'app-bar-preview-modal-drawer' : 'app-bar-preview-drawer'
+                  "
+                  :aria-expanded="useModalDrawer ? modalDrawerOpen : standardDrawerOpen"
+                  :aria-haspopup="useModalDrawer ? 'dialog' : undefined"
+                  @click="toggleDrawer"
                 >
                   <MdvIcon :icon="menu" />
                 </MdvIconButton>
@@ -411,6 +504,22 @@ function backToTop() {
             </article>
           </div>
         </MdvAppBarScaffold>
+        <MdvModalNavigationDrawer
+          v-if="useModalDrawer"
+          id="app-bar-preview-modal-drawer"
+          v-model="modalDrawerOpen"
+          title="示例导航"
+        >
+          <MdvNavigationDrawerItem
+            v-for="item in destinations"
+            :key="item.value"
+            :label="item.label"
+            :active="destination === item.value"
+            @click="destination = item.value"
+          >
+            <template #icon><MdvIcon :icon="item.icon" /></template>
+          </MdvNavigationDrawerItem>
+        </MdvModalNavigationDrawer>
       </div>
       <MdvDialog v-model="dialogOpen" title="保留这份旅行计划？">
         <p>关闭后焦点应回到应用栏中的菜单按钮，导航和局部滚动位置应保留。</p>

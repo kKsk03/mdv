@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10. Published baseline: **@mdv-ui/mdv 0.1.10**.
 
-MDV has completed its initial component and delivery milestones. The next stage is adoption in a business application, using the published package and prioritizing fixes from reproducible integration feedback. New components and public capabilities still require an agreed scope; deferred candidates have no assigned release or deadline.
+Material Design Vue has completed its initial component and delivery milestones. The next stage is adoption in a business application, using the published package and prioritizing fixes from reproducible integration feedback. New components and public capabilities still require an agreed scope; deferred candidates have no assigned release or deadline.
 
 ## Current status
 
@@ -15,7 +15,7 @@ MDV has completed its initial component and delivery milestones. The next stage 
 | Versioned publishing             | 0.1.10 is public on [npm](https://www.npmjs.com/package/@mdv-ui/mdv) and has a [GitHub Release](https://github.com/kKsk03/mdv/releases/tag/v0.1.10). Changesets and staged npm approval remain in use.                                |
 | Formal documentation             | The published 0.1.10 baseline covers 67 components in 41 guides per locale. The docs working tree adds a 42nd `MdvChipButton` guide, pending a dependency that exports the new component and documentation validation. |
 
-**Release verification:** [MDV CI](https://github.com/kKsk03/mdv/actions/runs/45210569243) passed type checking, unit tests, lint, formatting, library build, and declaration generation on the `v0.1.10` commit. [Finalize Release](https://github.com/kKsk03/mdv/actions/runs/45210994063) succeeded; the resulting Release contains the tagged changelog entry and version comparison. [Documentation CI](https://github.com/kKsk03/mdv-docs/actions/runs/45355948778) passed type checking, unit tests, and a production build with the published package. These checks do not establish browser, device, or assistive technology coverage for a business application.
+**Release verification:** [Material Design Vue CI](https://github.com/kKsk03/mdv/actions/runs/45210569243) passed type checking, unit tests, lint, formatting, library build, and declaration generation on the `v0.1.10` commit. [Finalize Release](https://github.com/kKsk03/mdv/actions/runs/45210994063) succeeded; the resulting Release contains the tagged changelog entry and version comparison. [Documentation CI](https://github.com/kKsk03/mdv-docs/actions/runs/45355948778) passed type checking, unit tests, and a production build with the published package. These checks do not establish browser, device, or assistive technology coverage for a business application.
 
 **Upgrade consideration:** 0.1.10 removed default text and accessible names from component controls. Applications now supply the copy and names they need; native validation remains in place. See the [0.1.10 changelog entry](./CHANGELOG.md#0110) for migration guidance.
 
@@ -30,6 +30,8 @@ The `MdvChipButton` changes passed the local CI checks: type checking, all 1,036
 The page, App Bar, Drawer, and Rail surface update passed all six local CI checks, including 1,045 unit tests. An isolated Chrome check verified initial and scrolled App Bar colors, standard and modal navigation panels, transparent variants, and local and custom palettes. Verify the released package in the documentation site after switching its page wrapper to `surface`.
 
 The optional App Bar Scaffold `embeddedDrawer` layout passed all six local CI checks, including 1,046 unit tests. Chrome verified the playground at 1440px, 768px, and 767px, covering corners and insets, independent scrolling, the App Bar menu, and default and seed-based palettes. Frame sampling verified stationary Drawer content while the page reveals and covers it, with and without an adjacent standard Rail, in LTR and RTL, and during rapid reversal. Chrome also verified reduced motion and the standard sliding behavior below 768px, with the option disabled, and for the Modal Drawer. The Drawer-only composition settles at an 8px start inset, and the Rail composition settles flush against the Rail. Verify the released option in a responsive consuming application.
+
+The Scaffold exposes `embeddedDrawerMarginBlock`, `embeddedDrawerMarginInline`, and `embeddedDrawerRadius` for the embedded page. All six local CI checks passed, including 1,047 tests. Chrome verified custom dimensions of 12px, 20px, and 28px, all three values set to zero, the closing transition from a 20px Drawer track to a 20px page inset, and a page flush against the Rail after closing. The playground follows the three viewport tiers from the [m3ui documentation shell](https://github.com/m3ui-vue/m3ui-vue-docs/blob/main/src/components/layout/AppShell.vue): a docked Drawer and Rail from 1200px, a Rail from 600px to below 1200px, and an App Bar menu below 600px. The menu opens a Modal Drawer below 1200px. Chrome verified the playground across both thresholds.
 
 ## Next work
 
@@ -48,11 +50,13 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Capture frames for [Chromium visited-link painting](https://issues.chromium.org/issues/569257985) during palette and light/dark changes. Check Button links, active Drawer rows, and documentation outline links, including with reduced motion. Verify Drawer and App Bar background synchronization through rapid theme reversals.
 - [ ] Record a target browser and device matrix before expanding compatibility claims. Check real touch and screen-reader behavior, especially pickers, Carousel, comboboxes, navigation, and nested overlays. In composed overlays, verify focus restoration, topmost Escape handling, theme inheritance, scroll locking, positioning under scrolling, resizing, zoom and RTL, and cleanup.
 - [ ] Extend SSR and hydration validation as applications require it, including stable IDs, request isolation, focus, and edits made before hydration. Measure the consuming build when investigating size, separating JavaScript, full CSS, fonts, and dynamic color.
-- [ ] Verify `MdvAvatar` in a consuming application after release and update the documentation site's MDV dependency to a published version that exports it.
+- [ ] Verify `MdvAvatar` in a consuming application after release and update the documentation site's Material Design Vue dependency to a published version that exports it.
 - [ ] Verify `MdvAvatarButton` in a consuming application after release, including menu composition, disabled behavior, keyboard focus, touch target sizing, and image-error handling.
 - [ ] Verify `MdvChipButton` package exports in a consuming project and check the playground layout and interaction in a real browser. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
 
 ### Documentation follow-up
+
+- [ ] Add the three embedded Scaffold dimension props to the bilingual documentation API and live example once the site uses a published version that includes them.
 
 - [ ] Complete the [remaining guides](https://github.com/kKsk03/mdv-docs/blob/main/ROADMAP.md#guide-coverage-beyond-component-batches) for styling and scoped themes, dynamic color, and application integration (forms, accessibility, keyboard and IME behavior, overlays, routing, SSR, and bundle size).
 - [ ] Define which library releases the documentation describes. The live landing page already shows its installed package version; long-term version policy remains open.
@@ -87,7 +91,7 @@ Maps, charts, rich-text/code editors, diagrams, Gantt views, and PDF viewers rem
 ### Design system and dependencies
 
 - Follow the relevant official Material Design specification for each component. Record classic/Expressive choices individually. m3ui-vue is a reference implementation; preserve attribution for adapted code and algorithms in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
-- Keep system tokens under `--mdv-sys-*` with centralized Tailwind mappings. Use `data-mdv-theme="light"`, `"dark"`, or `"system"` on the document or a local container. Success, warning, and info colors are MDV extensions.
+- Keep system tokens under `--mdv-sys-*` with centralized Tailwind mappings. Use `data-mdv-theme="light"`, `"dark"`, or `"system"` on the document or a local container. Success, warning, and info colors are Material Design Vue extensions.
 - Register semantic color tokens as interpolable colors and transition them for 250ms when a theme changes; reduced-motion settings use the existing near-zero duration tokens.
 - Dynamic color uses Material Color Utilities with Tonal Spot, the `2021` specification, the `phone` platform, and standard contrast. The global API remains under `@mdv-ui/mdv/dynamic-color`; it accepts `#RRGGBB` seeds and supports scoped application and cleanup. Generated colors need not equal the seed or the fixed default palette.
 - Load Roboto 400/500 locally through the theme entry, with system CJK fallbacks. `MdvIcon` uses local Iconify data and offline SVG rendering; consumers select their icon data. Do not add a mandatory remote font/icon service or bundle a full CJK font or icon collection.

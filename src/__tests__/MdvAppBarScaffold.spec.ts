@@ -4,7 +4,7 @@ import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue'
 import MdvAppBar from '../components/MdvAppBar.vue'
 import MdvAppBarScaffold from '../components/MdvAppBarScaffold.vue'
 import MdvNavigationDrawer from '../components/MdvNavigationDrawer.vue'
-import { createAppBarDrawerBackground } from '../components/app-bar-scaffold'
+import { createAppBarDrawerLayout } from '../components/app-bar-scaffold'
 import type { MdvAppBarProps } from '../components/app-bar.types'
 import { appBarScroll, mockAppBarPlatform } from './app-bar-test-platform'
 
@@ -61,7 +61,7 @@ describe('MdvAppBarScaffold', () => {
       for (const callback of batch) callback(0)
     }
     const background = () => drawer.style.getPropertyValue('--mdv-drawer-app-bar-background')
-    const sync = createAppBarDrawerBackground(() => scaffold)
+    const sync = createAppBarDrawerLayout(() => scaffold)
     surface.style.backgroundColor = 'rgb(250, 240, 255)'
     sync.sync(appbar, 64)
     sync.start()
@@ -243,6 +243,56 @@ describe('MdvAppBarScaffold', () => {
     expect(wrapper.classes()).not.toContain(embeddedClass)
     expect(wrapper.get('header').element).toBe(header)
     expect(wrapper.vm.contentElement).toBe(content)
+  })
+
+  it('updates the embedded page dimensions and releases the preceding drawer inset on detach', async () => {
+    const inlineMargin = ref<string | number | undefined>(16)
+    const embedded = ref(true)
+    const separated = ref(false)
+    const host = mount(
+      defineComponent({
+        setup: () => () =>
+          h('div', [
+            h(MdvNavigationDrawer),
+            separated.value ? h('div', 'separator') : null,
+            h(MdvAppBarScaffold, {
+              embeddedDrawer: embedded.value,
+              embeddedDrawerMarginBlock: '0.75rem',
+              embeddedDrawerMarginInline: inlineMargin.value,
+              embeddedDrawerRadius: 0,
+            }),
+          ]),
+      }),
+      { attachTo: document.body },
+    )
+    const scaffold = host.getComponent(MdvAppBarScaffold).element
+    const drawer = host.get<HTMLElement>('.mdv-navigation-drawer').element
+    const drawerInset = () => drawer.style.getPropertyValue('--mdv-drawer-scaffold-margin-start')
+    expect(value(scaffold, 'margin-block')).toBe('0.75rem')
+    expect(value(scaffold, 'margin-inline')).toBe('16px')
+    expect(value(scaffold, 'radius')).toBe('0px')
+    expect(drawerInset()).toBe('16px')
+
+    inlineMargin.value = 0
+    await flushPromises()
+    expect(value(scaffold, 'margin-inline')).toBe('0px')
+    expect(drawerInset()).toBe('0px')
+
+    separated.value = true
+    await flushPromises()
+    expect(drawerInset()).toBe('')
+    separated.value = false
+    await flushPromises()
+    expect(drawerInset()).toBe('0px')
+
+    embedded.value = false
+    await flushPromises()
+    expect(drawerInset()).toBe('')
+    embedded.value = true
+    inlineMargin.value = undefined
+    await flushPromises()
+    expect(value(scaffold, 'margin-inline')).toBe('')
+    expect(drawerInset()).toBe('')
   })
 
   it('follows only its content target, coordinates collapse and return to top, and remeasures dynamic content', async () => {

@@ -10,6 +10,7 @@
 .mdv-navigation-drawer {
   --mdv-drawer-app-bar-background: transparent;
   --mdv-drawer-app-bar-height: 0px;
+  --mdv-drawer-scaffold-margin-start: 8px;
 
   position: relative;
   box-sizing: border-box;

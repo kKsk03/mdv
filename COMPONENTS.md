@@ -3172,6 +3172,9 @@ import { MdvAppBar, MdvAppBarScaffold, MdvIconButton } from '@mdv-ui/mdv'
 | --- | --- |
 | `contentAttrs?: HTMLAttributes` | 正文滚动区原生属性与事件，例如 `aria-label`、`aria-labelledby`、`id`、`tabindex`、`onScroll`；默认 `role="region"`、`aria-label="正文"`、`tabindex="0"`，可覆盖 |
 | `embeddedDrawer?: boolean` | Defaults to `false`. Enables the embedded page layout at viewport widths of 768px and above when a Standard Drawer is the immediately preceding sibling. |
+| `embeddedDrawerMarginBlock?: number \| string` | Defaults to `8px`. Sets the page margins on both block edges. |
+| `embeddedDrawerMarginInline?: number \| string` | Defaults to `8px`. Sets the inline-end margin and the inline-start margin when the Drawer is closed and no adjacent Standard Rail is visible. |
+| `embeddedDrawerRadius?: number \| string` | Defaults to the extra-large shape token, normally `28px`. Sets the embedded page's CSS `border-radius`. |
 | `appbar` 插槽 | 放置应用栏，自动跟随本实例的正文滚动；正文里的独立应用栏不继承这个关联，嵌套 Scaffold 各自独立 |
 | 默认插槽 | 正文内容；滚动区支持原生方向键、PageUp／PageDown、Home／End |
 | `element`（Expose） | Scaffold 根元素；class／style／id／dir 等原生属性透传到根元素 |
@@ -3181,21 +3184,29 @@ Scaffold 中应用栏位于正文滚动节点之外；收合／隐藏时正文�
 
 For a side-by-side layout, place the `MdvNavigationDrawer` immediately before the `MdvAppBarScaffold` in the same horizontal wrapper. By default, the Scaffold extends the App Bar background behind the Drawer’s 16px corners, following the App Bar’s visible height, opacity, and theme. The Scaffold leaves the content background transparent. Set the shared wrapper to `bg-mdv-surface` so the page and App Bar share a background. The Drawer uses `surface-container`.
 
-Add `embedded-drawer` to the Scaffold to enable the rounded page panel.
+Add `embedded-drawer` to enable the rounded page panel. The margin props accept non-negative CSS lengths or percentages. The radius prop accepts a CSS `border-radius` value. Numbers use pixels, including `0`.
 
 ```vue
 <div class="flex h-full">
   <MdvNavigationDrawer aria-label="Primary navigation">
     <!-- Navigation items -->
   </MdvNavigationDrawer>
-  <MdvAppBarScaffold embedded-drawer class="flex-1">
+  <MdvAppBarScaffold
+    embedded-drawer
+    :embedded-drawer-margin-block="12"
+    embedded-drawer-margin-inline="1rem"
+    :embedded-drawer-radius="20"
+    class="flex-1"
+  >
     <template #appbar><MdvAppBar title="Overview" /></template>
     <main><!-- Page content --></main>
   </MdvAppBarScaffold>
 </div>
 ```
 
-In this layout, the wrapper and Drawer use the `surface-container` role. The Drawer corners next to the page are square, and the Scaffold places the App Bar and scrolling content together on `surface` with the extra-large shape token (28px by default). The panel sits flush against the open Drawer and leaves 8px on the top, bottom, and inline-end edges. During opening and closing, the Drawer content stays in place as the panel moves to reveal or cover it. When the Drawer closes, the panel keeps its rounded shape and gains an 8px inset on the inline-start edge. If a Standard Rail sits immediately before the Drawer in the same horizontal wrapper, the panel sits flush against the Rail when the Drawer closes. Use `v-if` or the native `hidden` attribute to toggle whether the Rail takes part in this layout. The insets and motion mirror in RTL. Below 768px, the Scaffold uses its default layout. The application continues to choose when to render the separate Modal Drawer overlay. The playground navigation example demonstrates both desktop compositions.
+In this layout, the wrapper and Drawer use `surface-container`. The Drawer corners next to the page are square. The page uses `surface` and sits flush against the open Drawer. During opening and closing, the Drawer content stays in place as the page moves to reveal or cover it. An adjacent visible Standard Rail replaces the closed Drawer's start inset, so the page sits flush against the Rail. Use `v-if` or the native `hidden` attribute to control whether the Rail takes part in the layout. Insets and motion mirror in RTL.
+
+The Scaffold uses its default layout below 768px. Applications control the Drawer and Rail visibility separately. The playground shows a responsive composition with a docked Drawer and Rail at 1200px and above, the Rail alone from 600px up to 1200px, and an App Bar menu below 600px. Below 1200px, the App Bar menu opens a Modal Drawer.
 
 Page transitions can be composed inside the default slot, such as Vue `Transition` around the routed component, without animating the App Bar or replacing the scroll container.
 

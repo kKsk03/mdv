@@ -21,11 +21,12 @@ export const AppBarScaffoldHeader = defineComponent({
   },
 })
 
-/** 在相邻 Standard Drawer 的圆角后方绘制应用栏背景，保留 Drawer 的形状与裁剪。 */
-export function createAppBarDrawerBackground(element: () => HTMLElement | null) {
+/** 同步相邻标准抽屉的应用栏补色和嵌入布局留白。 */
+export function createAppBarDrawerLayout(element: () => HTMLElement | null) {
   let active = false
   let owner: HTMLElement | null = null
   let height = 0
+  let inlineMargin: string | undefined
   let drawer: HTMLElement | null = null
   let observer: MutationObserver | undefined
   let media: MediaQueryList | undefined
@@ -39,10 +40,15 @@ export function createAppBarDrawerBackground(element: () => HTMLElement | null) 
     frameView = undefined
   }
 
-  function clear() {
+  function clearBackground() {
     cancelFrame()
     drawer?.style.removeProperty('--mdv-drawer-app-bar-background')
     drawer?.style.removeProperty('--mdv-drawer-app-bar-height')
+  }
+
+  function clear() {
+    clearBackground()
+    drawer?.style.removeProperty('--mdv-drawer-scaffold-margin-start')
     drawer = null
   }
 
@@ -56,10 +62,19 @@ export function createAppBarDrawerBackground(element: () => HTMLElement | null) 
       clear()
       drawer = next
     }
+    if (!drawer) return
+
+    // 收起动画期间由抽屉占位，完毕后由页面 margin 接替同一段留白。
+    const insetProperty = '--mdv-drawer-scaffold-margin-start'
+    if (drawer.style.getPropertyValue(insetProperty) !== (inlineMargin ?? '')) {
+      if (inlineMargin === undefined) drawer.style.removeProperty(insetProperty)
+      else drawer.style.setProperty(insetProperty, inlineMargin)
+    }
+
     const surface = owner?.querySelector<HTMLElement>(':scope > .mdv-app-bar__surface')
     const view = owner?.ownerDocument.defaultView
-    if (!drawer || !surface || !view) {
-      clear()
+    if (!surface || !view) {
+      clearBackground()
       return
     }
     const values = {
@@ -105,9 +120,10 @@ export function createAppBarDrawerBackground(element: () => HTMLElement | null) 
     }
   }
 
-  function sync(source: HTMLElement | null, visible: number) {
+  function sync(source: HTMLElement | null, visible: number, margin?: string) {
     owner = source
     height = visible
+    inlineMargin = margin
     if (!active) return
     observe()
     paint()

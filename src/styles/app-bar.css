@@ -71,6 +71,9 @@
 .mdv-app-bar-scaffold {
   --mdv-app-bar-scaffold-height: auto;
   --mdv-app-bar-scaffold-offset: 0px;
+  --mdv-app-bar-scaffold-margin-block: 8px;
+  --mdv-app-bar-scaffold-margin-inline: 8px;
+  --mdv-app-bar-scaffold-radius: var(--mdv-sys-shape-corner-extra-large);
 
   position: relative;
   display: flex;
@@ -100,9 +103,9 @@
   }
 
   .mdv-navigation-drawer + .mdv-app-bar-scaffold--embedded-drawer {
-    margin-block: 8px;
-    margin-inline-end: 8px;
-    border-radius: var(--mdv-sys-shape-corner-extra-large);
+    margin-block: max(0px, var(--mdv-app-bar-scaffold-margin-block));
+    margin-inline-end: max(0px, var(--mdv-app-bar-scaffold-margin-inline));
+    border-radius: var(--mdv-app-bar-scaffold-radius);
     background-color: var(--mdv-sys-color-surface);
   }
 
@@ -110,14 +113,14 @@
   .mdv-navigation-drawer:has(+ .mdv-app-bar-scaffold--embedded-drawer):not(
       :where(.mdv-navigation-rail:not([hidden], .mdv-navigation-rail--external) + *)
     ) {
-    min-inline-size: 8px;
+    min-inline-size: max(0px, var(--mdv-drawer-scaffold-margin-start));
   }
 
   .mdv-navigation-drawer[hidden]:not(
       :where(.mdv-navigation-rail:not([hidden], .mdv-navigation-rail--external) + *)
     )
     + .mdv-app-bar-scaffold--embedded-drawer {
-    margin-inline-start: 8px;
+    margin-inline-start: max(0px, var(--mdv-app-bar-scaffold-margin-inline));
   }
 }
 

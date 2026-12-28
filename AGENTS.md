@@ -1,10 +1,11 @@
-# MDV development and collaboration rules
+# Material Design Vue development and collaboration rules
 
-These rules apply throughout the MDV component library repository. See `ROADMAP.md` for current progress, upcoming work, and retained technical decisions; `MAINTENANCE.md` for development, validation, and release procedures; and `COMPONENTS.md` for public APIs and usage guidance.
+These rules apply throughout the Material Design Vue component library repository. See `ROADMAP.md` for current progress, upcoming work, and retained technical decisions; `MAINTENANCE.md` for development, validation, and release procedures; and `COMPONENTS.md` for public APIs and usage guidance.
 
 ## Language and encoding
 
 - Continue replying to the user in Chinese.
+- Use **Material Design Vue** by default in user-facing prose and documentation. Use **MDV** only when an abbreviation is explicitly requested. Preserve code identifiers, CSS tokens, URLs, npm package names, and quoted upstream wording.
 - Use UTF-8 encoding and LF line endings for all text files.
 - Write all new and maintained Markdown (`.md`) files in English, including this file, READMEs, maintenance guides, roadmaps, changelogs, changeset summaries, and third-party notices. Keep future documentation updates in English as well.
 - `COMPONENTS.md` may retain its current language. Leave sealed historical material untouched and keep it out of maintained documentation and routine updates.

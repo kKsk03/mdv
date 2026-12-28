@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  computed,
   onActivated,
   onBeforeUnmount,
   onDeactivated,
@@ -8,7 +9,7 @@ import {
   useTemplateRef,
 } from 'vue'
 import type { VNode } from 'vue'
-import { AppBarScaffoldHeader, createAppBarDrawerBackground } from './app-bar-scaffold'
+import { AppBarScaffoldHeader, createAppBarDrawerLayout } from './app-bar-scaffold'
 import type { AppBarScaffoldContext } from './app-bar-scaffold'
 import type { MdvAppBarScaffoldProps } from './app-bar.types'
 
@@ -21,7 +22,17 @@ const slots = defineSlots<{
 const element = useTemplateRef<HTMLElement>('element')
 const contentElement = useTemplateRef<HTMLElement>('contentElement')
 let layout: { owner: HTMLElement; visible: number; offset: number } | undefined
-const drawerBackground = createAppBarDrawerBackground(() => element.value)
+const drawerLayout = createAppBarDrawerLayout(() => element.value)
+
+function cssLength(value: string | number | undefined) {
+  return typeof value === 'number' ? `${value}px` : value
+}
+
+const embeddedStyle = computed(() => ({
+  '--mdv-app-bar-scaffold-margin-block': cssLength(props.embeddedDrawerMarginBlock),
+  '--mdv-app-bar-scaffold-margin-inline': cssLength(props.embeddedDrawerMarginInline),
+  '--mdv-app-bar-scaffold-radius': cssLength(props.embeddedDrawerRadius),
+}))
 
 function applyLayout() {
   const root = element.value
@@ -33,7 +44,10 @@ function applyLayout() {
     root.style.removeProperty('--mdv-app-bar-scaffold-height')
     root.style.removeProperty('--mdv-app-bar-scaffold-offset')
   }
-  drawerBackground.sync(layout?.owner ?? null, layout?.visible ?? 0)
+  const inlineMargin = props.embeddedDrawer
+    ? embeddedStyle.value['--mdv-app-bar-scaffold-margin-inline']
+    : undefined
+  drawerLayout.sync(layout?.owner ?? null, layout?.visible ?? 0, inlineMargin)
 }
 
 const context: AppBarScaffoldContext = {
@@ -53,15 +67,15 @@ const context: AppBarScaffoldContext = {
 }
 
 function start() {
-  drawerBackground.start()
+  drawerLayout.start()
   applyLayout()
 }
 
 onMounted(start)
 onActivated(start)
 onUpdated(applyLayout)
-onDeactivated(drawerBackground.stop)
-onBeforeUnmount(drawerBackground.stop)
+onDeactivated(drawerLayout.stop)
+onBeforeUnmount(drawerLayout.stop)
 
 defineExpose({ element, contentElement })
 </script>
@@ -71,6 +85,7 @@ defineExpose({ element, contentElement })
     ref="element"
     class="mdv-app-bar-scaffold"
     :class="{ 'mdv-app-bar-scaffold--embedded-drawer': props.embeddedDrawer }"
+    :style="embeddedStyle"
   >
     <AppBarScaffoldHeader v-if="slots.appbar" :context="context">
       <slot name="appbar" />

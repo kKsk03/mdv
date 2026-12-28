@@ -36,4 +36,10 @@ export interface MdvAppBarScaffoldProps {
   contentAttrs?: HTMLAttributes
   /** 宽屏下让相邻的标准抽屉和正文组成嵌入式布局，默认关闭。 */
   embeddedDrawer?: boolean
+  /** 嵌入页面在块轴两侧的留白，数字按像素处理，默认 8px。 */
+  embeddedDrawerMarginBlock?: string | number
+  /** 嵌入页面在行内末端的留白；抽屉和导航轨都收起时也用于行内起始边，默认 8px。 */
+  embeddedDrawerMarginInline?: string | number
+  /** 嵌入页面的 CSS 圆角，数字按像素处理，默认使用超大圆角令牌。 */
+  embeddedDrawerRadius?: string | number
 }
