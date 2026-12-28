@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+### Patch Changes
+
+- 9815508: Remove component-level overrides for scrollbar width, color, thumb, and track so applications can control scrollbar appearance.
+
 ## 0.2.5
 
 ### Patch Changes
