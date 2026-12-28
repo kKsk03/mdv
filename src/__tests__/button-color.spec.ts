@@ -40,7 +40,7 @@ function contrastRatios(style: Readonly<CSSProperties>): number[] {
   for (const mode of [0, 1] as const) {
     ratios.push(contrastRatio(main[mode], onMain[mode]))
     ratios.push(contrastRatio(container[mode], onContainer[mode]))
-    const surfaces = mode === 0 ? ['#fef7ff', '#f7f2fa'] : ['#141218', '#1d1b20']
+    const surfaces = mode === 0 ? ['#fef7ff', '#f7f2fa'] : ['#141314', '#1d1b20']
     for (const surface of surfaces) {
       ratios.push(contrastRatio(main[mode], surface))
     }

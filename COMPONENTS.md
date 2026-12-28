@@ -2977,7 +2977,7 @@ const destinations = [
 
 ### 视觉与验证范围
 
-收起宽 96px，指示胶囊 56×32px，标签 label-medium（12／16、500、tracking 0.5px）；展开宽 220–360px，胶囊最小高 56px、按内容包络，标签 label-large（14／20、500、tracking 0.1px）。图标 24px，展开图文间距 8px，胶囊左右内边距 16px。标准款 surface／无阴影／直角；模态款 surface-container、3dp elevation、靠内容侧 16px 圆角；可选边界线独立控制。
+收起宽 96px，指示胶囊 56×32px，标签 label-medium（12／16、500、tracking 0.5px）；展开宽 220–360px，胶囊最小高 56px、按内容包络，标签 label-large（14／20、500、tracking 0.1px）。图标 24px，展开图文间距 8px，胶囊左右内边距 16px。标准和模态面板均使用 surface-container。标准款为直角且无阴影，模态款使用 3dp 阴影和靠内容侧 16px 圆角。可选边界线独立控制。
 
 激活胶囊为 secondary-container，图标及展开标签 on-secondary-container，收起激活标签 secondary；未激活为 on-surface-variant。两种选中状态均有 on-secondary-container 的 8% hover 与 10% focus／pressed 状态层，范围限定在胶囊中。未选项 hover 和选中指示器参考 m3ui MNavigationBar，在 200ms 内从胶囊中心展开／收回，仅改变背景宽度与颜色，图标、文字、徽标及整行点击区域不移动；按下波纹沿用独立裁剪，避免重复叠加状态透明度。焦点轮廓使用 MDV 的 secondary／3px／offset 2px；这组焦点数值是项目实现选择，不冒称 Rail 页面独立令牌。
 
@@ -3100,7 +3100,7 @@ default／label／icon 插槽读取 `{ expanded }`。default 可嵌套 Item 或 
 
 ### 外观与验证
 
-默认宽 360px，朝内容侧两角 16px；Standard 为 surface／无阴影，Modal 为 surface-container-low／elevation 1，遮罩沿用 MDV 的 32% scrim。项目最小高 56px，两侧各 12px，胶囊内水平 16px；图标 24px、图文间距 12px。标签与计数 label-large（14／20、500、tracking 0.1px），active 标签 700；字号增大时行高随内容增长。
+默认宽 360px，朝内容侧两角 16px。Standard 和 Modal 面板均使用 surface-container。Standard 无阴影，Modal 使用 elevation 1 和 32% scrim 遮罩。项目最小高 56px，两侧各 12px，胶囊内水平 16px；图标 24px、图文间距 12px。标签与计数 label-large（14／20、500、tracking 0.1px），active 标签 700；字号增大时行高随内容增长。
 
 active 背景 secondary-container，文字／图标 on-secondary-container；未选中及尾计数 on-surface-variant。整行胶囊 hover 8%、focus／pressed 10%，焦点 secondary／3px／offset -3px。分隔线按内容边界两侧 28px 对齐，仅用于分组。内容区独立滚动并使用局部 thin 滚动条；支持浅深、局部令牌、动态主题、RTL、reduced-motion 和 forced-colors，不额外提供 color API。
 
@@ -3156,7 +3156,7 @@ import { MdvAppBar, MdvAppBarScaffold, MdvIconButton } from '@mdv-ui/mdv'
 | `headingLevel` | `1` | `1–6`；按页面层级配置，预览组合通常使用 2 或 3 |
 | `scrollBehavior` | `'none'` | 普通布局、固定、收合或自动隐藏，见下表 |
 | `scrollTarget` | 省略跟随 Scaffold 正文，否则 Window | Window、HTMLElement、选择器，或返回 Window／HTMLElement／null／undefined 的 getter；显式值优先 |
-| `scrolled` | 未提供时自动 | boolean；显式 false／true 将颜色与可选阴影设为初始／完整滚动端点，不改变滚动位置、收合或隐藏 |
+| `scrolled` | 未提供时自动 | boolean；显式 false／true 将滚动透明度与可选阴影设为初始／完整滚动端点，不改变滚动位置、收合或隐藏 |
 | `transparentOnScroll` | `false` | 随滚动逐步透明，并淡出可选阴影；`bordered` 的分隔线保留，浮动操作建议组合 filled／tonal 按钮 |
 
 | `scrollBehavior` | 行为 |
@@ -3178,9 +3178,9 @@ import { MdvAppBar, MdvAppBarScaffold, MdvIconButton } from '@mdv-ui/mdv'
 
 Scaffold 中应用栏位于正文滚动节点之外；收合／隐藏时正文可用高度同步增加，内部起始空间补偿保持滚动范围稳定，正文底端不增加空白。标题、图片和字体尺寸变化由应用栏重新测量。`none` 在这个组合里表示不收合／不隐藏，栏仍由外层布局固定在正文上方；其它滚动行为沿用上表。Scaffold 不锁页面滚动，也不改变导航侧栏高度。
 
-与 Standard Drawer 并排组合时，将 `MdvNavigationDrawer` 放在 `MdvAppBarScaffold` 的紧邻前一个兄弟位置。Scaffold 会把当前应用栏背景延伸到 Drawer 的圆角后方，同步滚动变色、可见高度、透明度和主题；Drawer 自身保留 16px 圆角。共同外层可使用正文底色，无需用相同底色抹平圆角；RTL 会自然镜像。中间不插入其它布局节点，Modal Drawer 保持独立浮层。playground 的导航组合示例采用此结构。
+与 Standard Drawer 并排组合时，将 `MdvNavigationDrawer` 放在 `MdvAppBarScaffold` 的紧邻前一个兄弟位置。Scaffold 会把当前应用栏背景延伸到 Drawer 的圆角后方，同步可见高度、透明度和主题；Drawer 自身保留 16px 圆角。共同外层可使用正文底色，RTL 会自然镜像。中间不插入其它布局节点，Modal Drawer 保持独立浮层。playground 的导航组合示例采用此结构。
 
-The Scaffold leaves the content background transparent. Set the shared layout wrapper to `bg-mdv-surface-container-low` to match the playground's Drawer/App Bar composition; the navigation and App Bar retain their own surface colors. Page transitions can be composed inside the default slot, such as Vue `Transition` around the routed component, without animating the App Bar or replacing the scroll container.
+The Scaffold leaves the content background transparent. Set the shared layout wrapper to `bg-mdv-surface` so the page and App Bar share a background. The Drawer uses `surface-container`. Page transitions can be composed inside the default slot, such as Vue `Transition` around the routed component, without animating the App Bar or replacing the scroll container.
 
 独立使用 `MdvAppBar` 时，省略 scrollTarget 仍跟随 Window；局部滚动可将应用栏置于自己的 `overflow:auto` 容器中，并传入 `:scroll-target="() => content"`（`content` 为模板 ref）。这种结构的滚动条属于外层，会贯穿应用栏；只希望正文出现滚动条时使用 Scaffold。独立模式的 sticky 边界由祖先布局决定，根保留展开高度以稳定 scrollTop。
 
@@ -3210,13 +3210,13 @@ class、style、id、ARIA 和原生事件透传到 header；没有额外组件�
 
 默认高度对应标准单行标题。中／大标题建议控制在两行以内；更长内容和放大文字按真实内容增高，展开时不硬裁标题。Small／收合状态为单行省略，可提供简短 collapsedTitle。自定义图片、字体加载、文字、宽度和操作数量变化会触发重新测量；底部保留 12px，标题区域两侧 16px，操作区两侧 4px，按钮间无额外间隔。复用 IconButton 的 48px 交互区及内部 40px 可见容器，图标默认 24px；自定义头像建议为 32px，置于 48px 交互区域内。
 
-初始为 surface，随滚动连续混合至 surface-container；中／大收合模式以实际收合比例驱动颜色，其余模式与 Small 在一个操作行高度的滚动距离内变化。参考 m3ui 的 FastOutLinearIn `cubic-bezier(0.4, 0, 1, 1)`，直接映射滚动进度，反向滚动与吸附过程中同步恢复颜色，不叠加按时间延迟的背景过渡。`scrolled` 插槽状态仍表示目标已经离开顶部，可用来切换操作按钮，颜色不由该布尔状态直接切换。
+应用栏默认在所有滚动位置使用 surface。启用 `transparentOnScroll` 时，背景随滚动从 surface 过渡到透明。中／大收合模式以实际收合比例驱动透明度与可选阴影，其余模式与 Small 在一个操作行高度的滚动距离内变化。进度曲线参考 m3ui 的 FastOutLinearIn `cubic-bezier(0.4, 0, 1, 1)`。`scrolled` 插槽状态表示目标已经离开顶部，可用来切换操作按钮。
 
-默认 `appearance="default"` 始终无阴影／边框，`elevated` 开启随滚动进度渐显的 elevation 2（3dp）阴影：初始展开时无阴影，随收合逐步增强，完全收合后完整显示，回到展开端点时消失。Small／固定模式沿用连续配色的距离进度；`bordered` 显示 outline-variant 的 1px 底部分隔线。三种外观均保留连续配色，分隔线和阴影不改变布局高度。默认无阴影是用户确认的 MDV 选择，官网滚动层级仍记录为 elevation 2。透明模式在阴影渐显的基础上同步淡出，完全展开与完全透明时都无阴影，边框保持可见。
+默认 `appearance="default"` 始终无阴影／边框，`elevated` 开启随滚动进度渐显的 elevation 2（3dp）阴影：初始展开时无阴影，随收合逐步增强，完全收合后完整显示，回到展开端点时消失。`bordered` 显示 outline-variant 的 1px 底部分隔线。分隔线和阴影不改变布局高度。透明模式在阴影渐显的基础上同步淡出，完全展开与完全透明时都无阴影，边框保持可见。
 
 容器直角，标题与前置普通图标 on-surface，副标题与尾部普通图标 on-surface-variant。支持浅深色、局部令牌、动态取色、RTL、reduced-motion 和 forced-colors。吸附参考 m3ui 的 150ms 静止检测及 DefaultEffects 临界阻尼／刚度 1600，均为参考实现参数，非官网公布的固定时长。reduced-motion 保留直接滚动映射，关闭吸附补间。
 
-MdvAppBar 与 MdvAppBarScaffold 当前约定范围已完成用户项目检查与开发预览验收，包含连续配色、三外观、独立正文滚动和 Drawer 圆角背景延伸。已提供滚动／目标切换／焦点／测量／KeepAlive、弹簧中断、SSR／hydration、Scaffold 嵌套隔离与节点保留等测试。协作侧真实浏览器检查了正文滚动条起点、收合中滚动范围、底端与短正文、自动隐藏及键盘恢复、窄容器／RTL／深色／放大文字、导航／菜单／对话框组合和背景延伸，控制台无警告或错误。其余设备专项与真实包消费另行验证。
+MdvAppBar 与 MdvAppBarScaffold 已提供滚动／目标切换／焦点／测量／KeepAlive、弹簧中断、SSR／hydration、Scaffold 嵌套隔离与节点保留等测试。协作侧真实浏览器检查了正文滚动条起点、收合中滚动范围、底端与短正文、自动隐藏及键盘恢复、窄容器／RTL／深色／放大文字、导航／菜单／对话框组合和背景延伸，控制台无警告或错误。其余设备专项与真实包消费另行验证。
 
 公共类型：`MdvAppBarProps`、`MdvAppBarVariant`、`MdvAppBarAppearance`、`MdvAppBarTitleAlignment`、`MdvAppBarScrollBehavior`、`MdvAppBarScrollTarget`、`MdvAppBarSlotProps`、`MdvAppBarScaffoldProps`。
 
@@ -3328,7 +3328,7 @@ Docked 和全屏均使用模态遮罩与原生 dialog，背景暂不可交互。
 </MdvAppBarScaffold>
 ```
 
-AppBar 另支持 `appearance='default' | 'elevated' | 'bordered'`、`scrollBehavior='none' | 'pinned' | 'enter-always'`、`scrollTarget` 和 `scrolled`，默认 none／default。配色连续跟随正文滚动，elevated 初始无阴影。leading／actions 是栏外操作，提供 AppBar 的 scrolled／collapsed；search-leading／search-trailing 是栏内插槽，提供搜索状态。输入使用单独的内容区域，不放入标题 heading；结果中嵌套的其它 AppBar 不继承搜索内容。
+AppBar 另支持 `appearance='default' | 'elevated' | 'bordered'`、`scrollBehavior='none' | 'pinned' | 'enter-always'`、`scrollTarget` 和 `scrolled`，默认 none／default。背景使用 surface，elevated 阴影随滚动渐显。leading／actions 是栏外操作，提供 AppBar 的 scrolled／collapsed；search-leading／search-trailing 是栏内插槽，提供搜索状态。输入使用单独的内容区域，不放入标题 heading；结果中嵌套的其它 AppBar 不继承搜索内容。
 
 建议使用已有 Scaffold 让滚动条只在正文出现，省略 scrollTarget 自动关联正文；与相邻 Standard Drawer 的圆角背景延伸规则相同。组件不默认添加全局快捷键、网络防抖、历史存储或路由行为。
 

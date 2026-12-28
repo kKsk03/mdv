@@ -27,6 +27,8 @@ The `MdvChipButton` changes passed the local CI checks: type checking, all 1,036
 
 `MdvAvatarButton` adds a native button wrapper for avatar actions. It preserves the avatar shape and size API, keeps a 48px minimum touch target, provides a 2px default outline with configurable `borderWidth`, forwards native button attributes and events, and leaves accessible naming and image-error fallback to the application. All six local CI checks passed, including 1,045 unit tests. An isolated Chrome check verified native button semantics, touch target sizing, avatar dimensions, shapes, decorative image alternatives, and disabled behavior.
 
+The page, App Bar, Drawer, and Rail surface update passed all six local CI checks, including 1,045 unit tests. An isolated Chrome check verified initial and scrolled App Bar colors, standard and modal navigation panels, transparent variants, and local and custom palettes. Verify the released package in the documentation site after switching its page wrapper to `surface`.
+
 ## Next work
 
 ### Application adoption and feedback
@@ -95,7 +97,8 @@ Maps, charts, rich-text/code editors, diagrams, Gantt views, and PDF viewers rem
 - Prefer native semantics and correct native attribute/form forwarding. Controlled models reflect accepted parent values; keep requests, commits, cancellation, and open-state changes distinct.
 - Include keyboard, accessible names, appropriate ARIA, Chinese IME behavior, and focus handling in the agreed contract. Keep imports and initial rendering safe for SSR, and avoid mutable state shared between requests.
 - Validate applicable light/dark/local themes, constrained layouts, long content, reduced motion, and lifecycle cleanup. Use meaningful behavior tests and real-browser checks for layout, gestures, scrolling, and motion.
-- Keep the App Bar Scaffold content background consumer-owned. Select and Autocomplete use their own listbox, not Menu; keep full hit targets for inset Expressive state surfaces and preserve full-row Baseline states.
+- Keep the App Bar Scaffold content background consumer-owned. The App Bar uses `surface` throughout scrolling and supports an explicit transparent scroll mode. Drawer and Rail panels use `surface-container`. The built-in dark palette uses `#141314` for `surface` and `#211F21` for `surface-container`, following the page and navigation surfaces of the [Material Design site](https://m3.material.io/).
+- Select and Autocomplete use their own listbox, not Menu; keep full hit targets for inset Expressive state surfaces and preserve full-row Baseline states.
 - Preserve intentional scope boundaries: classic Segmented Button/Navigation Drawer, action-only ordinary Button, Modal/Fullscreen date ranges, and Carousel without autoplay or infinite looping. Select is single-choice; Autocomplete permits free text and delegates remote requests to the application. Discuss any expansion before changing these contracts.
 - Keep `MdvChipButton` as an independent action for compact spaces such as toolbar, dialog, and table-row actions. `size` accepts `standard`, `compact`, or a CSS length / numeric pixel value for the visible surface. `labelSize` and `paddingInline` allow independent label and inline-padding control. `border` defaults to `true` and can hide the outline while preserving the keyboard focus ring. The component preserves a 48px interaction target, supports native button/link behavior, and does not join ChipSet selection or removal. Its styles remain independent from `MdvChip`.
 

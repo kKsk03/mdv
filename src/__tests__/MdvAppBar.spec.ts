@@ -250,7 +250,7 @@ describe('MdvAppBar', () => {
     expect(value(wrapper.element, 'color-progress')).toBe('var(--mdv-app-bar-auto-color-progress)')
   })
 
-  it('switches decoration independently of continuous color and retains custom trailing action nodes', async () => {
+  it('changes decoration without resetting scroll progress or replacing trailing actions', async () => {
     const target = region()
     const wrapper = mount(MdvAppBar, {
       props: { title: '行程', scrollBehavior: 'pinned', scrollTarget: target },

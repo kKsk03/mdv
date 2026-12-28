@@ -451,7 +451,7 @@
   --mdv-sys-color-on-info-container: light-dark(#124a73, #cfe5ff);
   --mdv-sys-color-background: light-dark(
     var(--mdv-dynamic-light-color-background, #fef7ff),
-    var(--mdv-dynamic-dark-color-background, #141218)
+    var(--mdv-dynamic-dark-color-background, #141314)
   );
   --mdv-sys-color-on-background: light-dark(
     var(--mdv-dynamic-light-color-on-background, #1d1b20),
@@ -459,7 +459,7 @@
   );
   --mdv-sys-color-surface: light-dark(
     var(--mdv-dynamic-light-color-surface, #fef7ff),
-    var(--mdv-dynamic-dark-color-surface, #141218)
+    var(--mdv-dynamic-dark-color-surface, #141314)
   );
   --mdv-sys-color-on-surface: light-dark(
     var(--mdv-dynamic-light-color-on-surface, #1d1b20),
@@ -475,7 +475,7 @@
   );
   --mdv-sys-color-surface-dim: light-dark(
     var(--mdv-dynamic-light-color-surface-dim, #ded8e1),
-    var(--mdv-dynamic-dark-color-surface-dim, #141218)
+    var(--mdv-dynamic-dark-color-surface-dim, #141314)
   );
   --mdv-sys-color-surface-bright: light-dark(
     var(--mdv-dynamic-light-color-surface-bright, #fef7ff),
@@ -491,7 +491,7 @@
   );
   --mdv-sys-color-surface-container: light-dark(
     var(--mdv-dynamic-light-color-surface-container, #f3edf7),
-    var(--mdv-dynamic-dark-color-surface-container, #211f26)
+    var(--mdv-dynamic-dark-color-surface-container, #211f21)
   );
   --mdv-sys-color-surface-container-high: light-dark(
     var(--mdv-dynamic-light-color-surface-container-high, #ece6f0),

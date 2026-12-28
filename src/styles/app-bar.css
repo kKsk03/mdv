@@ -125,11 +125,7 @@
   box-sizing: border-box;
   block-size: calc(var(--mdv-app-bar-expanded-height) - var(--mdv-app-bar-collapse));
   border-radius: 0;
-  background-color: color-mix(
-    in srgb,
-    var(--mdv-sys-color-surface-container) calc(var(--mdv-app-bar-color-progress) * 100%),
-    var(--mdv-sys-color-surface)
-  );
+  background-color: var(--mdv-sys-color-surface);
   pointer-events: auto;
   transform: translateY(calc(-1 * var(--mdv-app-bar-hide)));
 }

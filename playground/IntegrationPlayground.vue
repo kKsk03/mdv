@@ -60,7 +60,7 @@ function submitted(entries: [string, string][]) {
     <div
       :dir="rtl ? 'rtl' : 'ltr'"
       :style="{ maxInlineSize: compact ? '420px' : undefined }"
-      class="overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+      class="overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
     >
       <div class="flex h-180 min-w-0">
         <MdvNavigationRail v-if="!compact" :expanded="expanded" aria-label="组合页导航">

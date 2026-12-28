@@ -48,7 +48,7 @@
   overflow: hidden;
   border-start-end-radius: 16px;
   border-end-end-radius: 16px;
-  background: var(--mdv-sys-color-surface);
+  background: var(--mdv-sys-color-surface-container);
   color: var(--mdv-sys-color-on-surface-variant);
   font-family: var(--mdv-sys-typescale-font-family);
   font-size: var(--mdv-sys-typescale-label-large-size);
@@ -287,16 +287,13 @@
   inline-size: var(--mdv-drawer-extent);
   border-start-end-radius: 16px;
   border-end-end-radius: 16px;
-  background: var(--mdv-sys-color-surface-container-low);
+  background: var(--mdv-sys-color-surface-container);
   box-shadow: var(--mdv-sys-elevation-level-1);
   touch-action: pan-y;
 }
 .mdv-modal-navigation-drawer__content {
   block-size: 100%;
   min-block-size: 0;
-}
-.mdv-modal-navigation-drawer__panel .mdv-navigation-drawer__surface {
-  background: var(--mdv-sys-color-surface-container-low);
 }
 .mdv-modal-navigation-drawer__panel--dragging {
   user-select: none;

@@ -375,7 +375,7 @@ function closed(detail: MdvNavigationDrawerCloseDetail) {
   overflow: hidden;
   border: 1px solid var(--mdv-sys-color-outline-variant);
   border-radius: 16px;
-  background: var(--mdv-sys-color-surface-container-low);
+  background: var(--mdv-sys-color-surface);
 }
 .drawer-demo__main {
   min-width: 0;

@@ -85,7 +85,7 @@ function closed(detail: MdvNavigationRailCloseDetail) {
         <MdvCheckbox v-model="showDivider" label="边界分割线" />
       </div>
       <div
-        class="flex h-[38rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+        class="flex h-[38rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
       >
         <MdvNavigationRail
           v-model:expanded="expanded"
@@ -182,7 +182,7 @@ function closed(detail: MdvNavigationRailCloseDetail) {
         沉浸模式收起后不保留窄轨，正文填满可用空间，通过正文顶部的菜单按钮打开；关闭此开关则保留常驻窄轨。
       </p>
       <div
-        class="flex h-96 min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+        class="flex h-96 min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
       >
         <MdvModalNavigationRail
           id="modal-navigation-example"
@@ -299,7 +299,7 @@ function closed(detail: MdvNavigationRailCloseDetail) {
         /><MdvCheckbox v-model="dark" label="局部深色" />
       </div>
       <div
-        class="flex h-[28rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+        class="flex h-[28rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
         :dir="rtl ? 'rtl' : 'ltr'"
         :data-mdv-theme="dark ? 'dark' : undefined"
       >
@@ -364,7 +364,7 @@ function closed(detail: MdvNavigationRailCloseDetail) {
             ><template #icon><MdvIcon :icon="destination.icon" /></template
           ></MdvNavigationRailItem>
         </MdvNavigationRail>
-        <div class="flex-1 bg-mdv-surface-container-low p-6 text-mdv-body-medium">
+        <div class="flex-1 bg-mdv-surface p-6 text-mdv-body-medium">
           菜单与 FAB 插槽缺省时不保留占位。
         </div>
       </div>

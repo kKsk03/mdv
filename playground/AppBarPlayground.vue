@@ -190,7 +190,7 @@ function backToTop() {
       </p>
       <MdvAppBarScaffold
         ref="scroller"
-        class="rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+        class="rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
         :class="largeText ? 'app-bar-playground-large-text h-[40rem]' : 'h-[30rem]'"
         :style="{ width: narrow ? '320px' : '100%' }"
         :dir="rtl ? 'rtl' : 'ltr'"
@@ -244,7 +244,7 @@ function backToTop() {
           <article
             v-for="row in shortContent ? rows.slice(0, 1) : rows"
             :key="row.id"
-            class="rounded-mdv-large bg-mdv-surface p-5"
+            class="rounded-mdv-large bg-mdv-surface-container-low p-5"
           >
             <h4 class="text-mdv-title-medium">{{ row.title }} · {{ row.id }}</h4>
             <p class="mt-2 text-mdv-body-medium text-mdv-on-surface-variant">{{ row.text }}</p>
@@ -325,7 +325,7 @@ function backToTop() {
         >切换抽屉</MdvButton
       >
       <div
-        class="flex h-[30rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface-container-low"
+        class="flex h-[30rem] min-w-0 overflow-hidden rounded-mdv-large border border-mdv-outline-variant bg-mdv-surface"
         :dir="rtl ? 'rtl' : 'ltr'"
       >
         <MdvNavigationRail v-if="navigation === 'rail'" aria-label="组合示例导航">
@@ -395,7 +395,7 @@ function backToTop() {
             <article
               v-for="row in rows.slice(0, 10)"
               :key="row.id"
-              class="rounded-mdv-large bg-mdv-surface p-5"
+              class="rounded-mdv-large bg-mdv-surface-container-low p-5"
             >
               <h4 class="text-mdv-title-medium">{{ row.title }}</h4>
               <p class="mt-2 text-mdv-body-medium text-mdv-on-surface-variant">{{ row.text }}</p>

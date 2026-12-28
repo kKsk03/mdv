@@ -355,7 +355,7 @@ onBeforeUnmount(() => cleanupScheme?.())
     </a>
 
     <aside
-      class="border-b border-mdv-outline-variant bg-mdv-surface-container-low p-4 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto lg:border-e lg:border-b-0 lg:p-6"
+      class="border-b border-mdv-outline-variant bg-mdv-surface-container p-4 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto lg:border-e lg:border-b-0 lg:p-6"
     >
       <p class="text-mdv-label-large text-mdv-primary">MDV</p>
       <p class="mt-1 text-mdv-title-large">开发预览</p>
