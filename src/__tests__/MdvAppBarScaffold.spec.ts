@@ -224,6 +224,27 @@ describe('MdvAppBarScaffold', () => {
     expect(value(root, 'height')).toBe('108px')
   })
 
+  it('opts into the embedded drawer layout without replacing the header or scroll region', async () => {
+    const wrapper = mount(MdvAppBarScaffold, {
+      slots: { appbar: () => h(MdvAppBar, appbarProps), default: () => h('main', '页面正文') },
+    })
+    const header = wrapper.get('header').element
+    const content = wrapper.vm.contentElement
+    const embeddedClass = 'mdv-app-bar-scaffold--embedded-drawer'
+
+    expect(wrapper.classes()).not.toContain(embeddedClass)
+
+    await wrapper.setProps({ embeddedDrawer: true })
+    expect(wrapper.classes()).toContain(embeddedClass)
+    expect(wrapper.get('header').element).toBe(header)
+    expect(wrapper.vm.contentElement).toBe(content)
+
+    await wrapper.setProps({ embeddedDrawer: false })
+    expect(wrapper.classes()).not.toContain(embeddedClass)
+    expect(wrapper.get('header').element).toBe(header)
+    expect(wrapper.vm.contentElement).toBe(content)
+  })
+
   it('follows only its content target, coordinates collapse and return to top, and remeasures dynamic content', async () => {
     const wrapper = mount(MdvAppBarScaffold, {
       slots: { appbar: () => h(MdvAppBar, appbarProps), default: () => h('p', '正文') },

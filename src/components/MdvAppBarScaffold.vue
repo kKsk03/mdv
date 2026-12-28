@@ -67,7 +67,11 @@ defineExpose({ element, contentElement })
 </script>
 
 <template>
-  <div ref="element" class="mdv-app-bar-scaffold">
+  <div
+    ref="element"
+    class="mdv-app-bar-scaffold"
+    :class="{ 'mdv-app-bar-scaffold--embedded-drawer': props.embeddedDrawer }"
+  >
     <AppBarScaffoldHeader v-if="slots.appbar" :context="context">
       <slot name="appbar" />
     </AppBarScaffoldHeader>

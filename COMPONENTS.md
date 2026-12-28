@@ -3171,6 +3171,7 @@ import { MdvAppBar, MdvAppBarScaffold, MdvIconButton } from '@mdv-ui/mdv'
 | Scaffold API | 说明 |
 | --- | --- |
 | `contentAttrs?: HTMLAttributes` | 正文滚动区原生属性与事件，例如 `aria-label`、`aria-labelledby`、`id`、`tabindex`、`onScroll`；默认 `role="region"`、`aria-label="正文"`、`tabindex="0"`，可覆盖 |
+| `embeddedDrawer?: boolean` | Defaults to `false`. Enables the embedded page layout at viewport widths of 768px and above when a Standard Drawer is the immediately preceding sibling. |
 | `appbar` 插槽 | 放置应用栏，自动跟随本实例的正文滚动；正文里的独立应用栏不继承这个关联，嵌套 Scaffold 各自独立 |
 | 默认插槽 | 正文内容；滚动区支持原生方向键、PageUp／PageDown、Home／End |
 | `element`（Expose） | Scaffold 根元素；class／style／id／dir 等原生属性透传到根元素 |
@@ -3178,9 +3179,25 @@ import { MdvAppBar, MdvAppBarScaffold, MdvIconButton } from '@mdv-ui/mdv'
 
 Scaffold 中应用栏位于正文滚动节点之外；收合／隐藏时正文可用高度同步增加，内部起始空间补偿保持滚动范围稳定，正文底端不增加空白。标题、图片和字体尺寸变化由应用栏重新测量。`none` 在这个组合里表示不收合／不隐藏，栏仍由外层布局固定在正文上方；其它滚动行为沿用上表。Scaffold 不锁页面滚动，也不改变导航侧栏高度。
 
-与 Standard Drawer 并排组合时，将 `MdvNavigationDrawer` 放在 `MdvAppBarScaffold` 的紧邻前一个兄弟位置。Scaffold 会把当前应用栏背景延伸到 Drawer 的圆角后方，同步可见高度、透明度和主题；Drawer 自身保留 16px 圆角。共同外层可使用正文底色，RTL 会自然镜像。中间不插入其它布局节点，Modal Drawer 保持独立浮层。playground 的导航组合示例采用此结构。
+For a side-by-side layout, place the `MdvNavigationDrawer` immediately before the `MdvAppBarScaffold` in the same horizontal wrapper. By default, the Scaffold extends the App Bar background behind the Drawer’s 16px corners, following the App Bar’s visible height, opacity, and theme. The Scaffold leaves the content background transparent. Set the shared wrapper to `bg-mdv-surface` so the page and App Bar share a background. The Drawer uses `surface-container`.
 
-The Scaffold leaves the content background transparent. Set the shared layout wrapper to `bg-mdv-surface` so the page and App Bar share a background. The Drawer uses `surface-container`. Page transitions can be composed inside the default slot, such as Vue `Transition` around the routed component, without animating the App Bar or replacing the scroll container.
+Add `embedded-drawer` to the Scaffold to enable the rounded page panel.
+
+```vue
+<div class="flex h-full">
+  <MdvNavigationDrawer aria-label="Primary navigation">
+    <!-- Navigation items -->
+  </MdvNavigationDrawer>
+  <MdvAppBarScaffold embedded-drawer class="flex-1">
+    <template #appbar><MdvAppBar title="Overview" /></template>
+    <main><!-- Page content --></main>
+  </MdvAppBarScaffold>
+</div>
+```
+
+In this layout, the wrapper and Drawer use the `surface-container` role. The Drawer corners next to the page are square, and the Scaffold places the App Bar and scrolling content together on `surface` with the extra-large shape token (28px by default). The panel sits flush against the open Drawer and leaves 8px on the top, bottom, and inline-end edges. During opening and closing, the Drawer content stays in place as the panel moves to reveal or cover it. When the Drawer closes, the panel keeps its rounded shape and gains an 8px inset on the inline-start edge. If a Standard Rail sits immediately before the Drawer in the same horizontal wrapper, the panel sits flush against the Rail when the Drawer closes. Use `v-if` or the native `hidden` attribute to toggle whether the Rail takes part in this layout. The insets and motion mirror in RTL. Below 768px, the Scaffold uses its default layout. The application continues to choose when to render the separate Modal Drawer overlay. The playground navigation example demonstrates both desktop compositions.
+
+Page transitions can be composed inside the default slot, such as Vue `Transition` around the routed component, without animating the App Bar or replacing the scroll container.
 
 独立使用 `MdvAppBar` 时，省略 scrollTarget 仍跟随 Window；局部滚动可将应用栏置于自己的 `overflow:auto` 容器中，并传入 `:scroll-target="() => content"`（`content` 为模板 ref）。这种结构的滚动条属于外层，会贯穿应用栏；只希望正文出现滚动条时使用 Scaffold。独立模式的 sticky 边界由祖先布局决定，根保留展开高度以稳定 scrollTop。
 

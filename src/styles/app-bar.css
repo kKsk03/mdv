@@ -81,6 +81,46 @@
   flex-direction: column;
 }
 
+@media (min-width: 768px) {
+  :has(> .mdv-navigation-drawer + .mdv-app-bar-scaffold--embedded-drawer) {
+    background-color: var(--mdv-sys-color-surface-container);
+  }
+
+  .mdv-navigation-drawer:has(+ .mdv-app-bar-scaffold--embedded-drawer) {
+    /* 圆角外露出布局底色，抽屉开合时也无需绘制顶栏补色。 */
+    background-image: none;
+  }
+
+  .mdv-navigation-drawer:has(+ .mdv-app-bar-scaffold--embedded-drawer)
+    > .mdv-navigation-drawer__surface {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    /* 盖过面板的横移动画，让外层占位裁剪固定在原位的内容。 */
+    transform: translateX(0) !important;
+  }
+
+  .mdv-navigation-drawer + .mdv-app-bar-scaffold--embedded-drawer {
+    margin-block: 8px;
+    margin-inline-end: 8px;
+    border-radius: var(--mdv-sys-shape-corner-extra-large);
+    background-color: var(--mdv-sys-color-surface);
+  }
+
+  /* 没有相邻 Rail 时，动画末端的抽屉占位由页面起始留白接替。 */
+  .mdv-navigation-drawer:has(+ .mdv-app-bar-scaffold--embedded-drawer):not(
+      :where(.mdv-navigation-rail:not([hidden], .mdv-navigation-rail--external) + *)
+    ) {
+    min-inline-size: 8px;
+  }
+
+  .mdv-navigation-drawer[hidden]:not(
+      :where(.mdv-navigation-rail:not([hidden], .mdv-navigation-rail--external) + *)
+    )
+    + .mdv-app-bar-scaffold--embedded-drawer {
+    margin-inline-start: 8px;
+  }
+}
+
 .mdv-app-bar-scaffold__appbar {
   position: relative;
   z-index: 1;

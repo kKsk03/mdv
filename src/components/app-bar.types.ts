@@ -34,4 +34,6 @@ export interface MdvAppBarSlotProps {
 export interface MdvAppBarScaffoldProps {
   /** 正文滚动区的原生属性与事件，例如 aria-label、tabindex 和 onScroll。 */
   contentAttrs?: HTMLAttributes
+  /** 宽屏下让相邻的标准抽屉和正文组成嵌入式布局，默认关闭。 */
+  embeddedDrawer?: boolean
 }
