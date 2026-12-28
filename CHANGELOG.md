@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+### Patch Changes
+
+- 3b3851a: Add the opt-in `embeddedDrawer` prop to `MdvAppBarScaffold`. At viewport widths of 768px and above, it pairs the scaffold with an adjacent standard `MdvNavigationDrawer` and gives the main content a rounded surface.
+
 ## 0.2.3
 
 ### Patch Changes
