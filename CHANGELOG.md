@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.8
+
+### Patch Changes
+
+- c3e2358: Add a shared `groups` API to `MdvList` and `MdvVirtualList`. Virtual lists support configurable group header heights and expressive segmented layouts that preserve each group's corner shapes while scrolling. Group headings use the active theme's primary color.
+
 ## 0.2.7
 
 ### Patch Changes
