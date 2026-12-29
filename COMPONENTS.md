@@ -1833,6 +1833,8 @@ const selected = ref<string | null>('profile')
 | `model-value`    | 单选为 `string`／`number`／`null`，多选为值数组 | `null`       |
 | `lines`          | 子条目未指定时的默认行数：`1`、`2` 或 `3`       | 自动推断     |
 | `dividers`       | `none`、`full-width` 或 `inset`                 | `none`       |
+| `groups`         | `readonly MdvListGroup<T>[]`，按数据渲染分组     | 不提供       |
+| `item-key`       | 字段名或 `(item: T) => string \| number`，使用 `groups` 时必填 | 不提供 |
 
 普通列表使用 `ul[role="list"]`；选择列表使用 `ul[role="listbox"]`，多选附加 `aria-multiselectable="true"`。为选择列表提供 `aria-label` 或 `aria-labelledby`。
 
@@ -1841,6 +1843,12 @@ const selected = ref<string | null>('profile')
 选择列表使用单一 roving Tab 停靠点，优先进入选中项；方向键移动焦点，Home／End 跳转首尾，Space／Enter 选择。移动焦点不会自动选中。禁用、hidden 和 inert 项会被跳过；当前焦点项变为不可用或被删除时，焦点转向可用项。取消主操作的 `click` 或选择用的 `keydown` 默认行为可以取消本次选择。
 
 普通列表中的原生按钮、链接和独立操作各自保留 Tab 入口；为单纯选项使用 `selection-mode`，包含多个独立操作的行使用普通列表。
+
+### 数据分组
+
+`MdvList` 和 `MdvVirtualList` 共用导出的 `MdvListGroup<T>`。每组提供 `{ key, label, items }`，其中 `key` 为字符串或数字，`label` 为标题文字，`items` 为只读条目数组。组件跳过空组，通过 `MdvListSubheader` 渲染有条目的组标题。
+
+使用 `MdvList` 时，可通过默认插槽手写列表，或传入 `groups`、`item-key` 和 `#item`。`#item` 每次渲染一个 `MdvListItem` 或原生 `li`，接收 `{ item, index }`。`index` 从 0 开始，跨组连续编号且跳过标题。组键在列表内唯一，条目键在组内唯一。同一记录可出现在多个组内。启用选择时，每个 `MdvListItem` 的选择值 `value` 仍须在整个列表内唯一。
 
 ### MdvListItem 属性
 
@@ -1923,7 +1931,7 @@ Standard 的 `full-width` 分隔线铺满相邻条目之间，`inset` 随 leadin
 
 `MdvList` 和 `MdvListItem` 均暴露 `focus(options?)`／`blur()`。列表 focus 优先定位选中项或当前停靠项；静态内容不增加 Tab 入口。SSR 使用稳定 ID，分段形状不依赖挂载后的 JavaScript 计算。
 
-`MdvListSubheader` 是展示性的 li，支持默认插槽与 `inset`。`inset` 将起始留白改为 56px，与普通 leading 图标后的正文对齐；它不进入 Tab 顺序。
+`MdvListSubheader` 是展示性的 li，支持默认插槽与 `inset`。标题文字采用当前主题的 `primary` 色，随浅色、深色和动态配色更新。`inset` 将起始留白改为 56px，与普通 leading 图标后的正文对齐；它不进入 Tab 顺序。
 
 ### 当前范围
 
@@ -1931,7 +1939,7 @@ Standard 的 `full-width` 分隔线铺满相邻条目之间，`inset` 随 leadin
 
 ## MdvVirtualList
 
-用于纵向展示大量等高数据。组件根据滚动位置挂载视口内的行，并在上下各预渲染 5 行。滚动区域按已加载的全部数据计算。每一行可以复用 `MdvListItem` 的内容、样式和原生链接或按钮行为。
+用于纵向展示大量固定高度的条目，可加入单独指定高度的分组标题。组件根据滚动位置挂载视口内的行，并在上下各预渲染 5 行。滚动区域按已加载的全部数据计算。条目可以复用 `MdvListItem` 的内容、样式和原生链接或按钮行为。
 
 ```vue
 <script setup lang="ts">
@@ -1962,26 +1970,68 @@ const items = Array.from({ length: 10_000 }, (_, index) => ({
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `readonly T[]` | 必填 | 已加载的数据，按数组顺序展示 |
-| `itemKey` | 字段名或 `(item: T) => string \| number` | 必填 | 每行的稳定唯一标识。使用记录 ID，避免使用随排序变化的索引 |
-| `itemHeight` | `number` | 必填 | 每行的实际高度，单位为 CSS px，传入大于 0 的有限值 |
+| `items` | `readonly T[]` | 与 `groups` 二选一 | 已加载的数据，按数组顺序展示 |
+| `groups` | `readonly MdvListGroup<T>[]` | 与 `items` 二选一 | 已加载的分组数据，跳过空组 |
+| `itemKey` | 字段名或 `(item: T) => string \| number` | 必填 | 稳定的条目标识，平铺时在整个列表内唯一，分组时在组内唯一 |
+| `itemHeight` | `number` | 必填 | 条目的实际高度，传入大于 0 的有限 CSS 像素值 |
+| `groupHeaderHeight` | `number` | `48` | 分组标题高度，传入大于 0 的有限 CSS 像素值 |
+| `variant` | `baseline` 或 `expressive` | `baseline` | 内部列表的变体 |
+| `layout` | `standard` 或 `segmented` | `standard` | 内部列表的布局 |
 | `hasMore` | `boolean` | `false` | 后端还有更多数据时启用下一页通知 |
 | `loading` | `boolean` | `false` | 请求进行中时暂停下一页通知 |
 | `loadMoreThreshold` | `number` | `200` | 视口底部距离已加载数据末尾多少 CSS px 时请求下一页 |
 
 | 插槽 | 参数 | 用途 |
 | --- | --- | --- |
-| `item` | `{ item, index }` | 渲染一个 `MdvListItem` 或原生 `li`。`index` 从 0 开始，表示在已加载数据中的位置 |
+| `item` | `{ item, index }` | 渲染一个 `MdvListItem` 或原生 `li`。`index` 从 0 开始，跨组连续编号且跳过标题 |
 | `empty` | — | 数据为空且 `loading` 为 `false` 时展示空状态 |
 | `footer` | — | 列表数据下方的首屏和续页加载指示、重试或结束提示 |
 
-组件根元素是滚动容器，通过 CSS 的 `height` 或 `max-height` 限定高度，并用 `aria-label` 或 `aria-labelledby` 提供名称。虚拟列表用 `itemHeight` 统一设置每一行的高度以及 `MdvListItem` 的最小高度。可用普通列表的 56、72、88px 作为单行、两行和三行内容的起点。为自定义内容和媒体选择足够容纳最高一行的固定高度。
+组件根元素是滚动容器。`class`、`style`、`aria-label` 和 `aria-labelledby` 作用于该容器。通过 CSS 的 `height` 或 `max-height` 限定高度，也可以在同一容器上应用业务滚动条样式。`itemHeight` 统一设置条目的高度以及 `MdvListItem` 的最小高度。可用普通列表的 56、72、88px 作为单行、两行和三行内容的起点。为自定义内容和媒体选择足够容纳最高一条的固定高度。
 
-滚动容器可聚焦并支持原生键盘滚动。获得焦点的行在滚出视口后保持挂载，行的可访问位置按已加载数据计算。首版覆盖普通列表，混合行高、分组、分段布局和列表级单选／多选另行设计。
+滚动容器可聚焦并支持原生键盘滚动。获得焦点的条目在滚出视口后保持挂载。`aria-posinset` 和 `aria-setsize` 按已加载的条目计算，跳过分组标题。若 `hasMore` 为 `true`，`aria-setsize` 为 `-1`。
+
+### 分组公告
+
+「置顶」的 5 条公告也出现在「全部」的 30 条中。两个标题和全部条目在同一个限高视口内滚动。分段圆角由每组在完整数据中的首尾决定，滚动时视口内的中间条目保留组内圆角。
+
+```vue
+<script setup lang="ts">
+import { MdvListItem, MdvVirtualList, type MdvListGroup } from '@mdv-ui/mdv'
+
+const announcements = Array.from({ length: 30 }, (_, index) => ({
+  id: index + 1,
+  title: `公告 ${index + 1}`,
+}))
+const groups: MdvListGroup<(typeof announcements)[number]>[] = [
+  { key: 'pinned', label: '置顶', items: announcements.slice(0, 5) },
+  { key: 'all', label: '全部', items: announcements },
+]
+</script>
+
+<template>
+  <MdvVirtualList
+    :groups="groups"
+    item-key="id"
+    :item-height="56"
+    :group-header-height="48"
+    variant="expressive"
+    layout="segmented"
+    aria-label="公告"
+    style="max-height: 320px"
+  >
+    <template #item="{ item }">
+      <MdvListItem :headline="item.title" />
+    </template>
+  </MdvVirtualList>
+</template>
+```
+
+同一份 `groups`、`item-key` 和 `#item` 也可用于 `MdvList`，高度由内容决定。
 
 ### 触底加载
 
-列表发出的 `load-more` 事件没有参数。首屏由业务发起请求。已有数据且 `hasMore` 为 `true`、`loading` 为 `false` 时，在视口接近数据末尾后，同一个数据长度只自动通知一次。追加成功会重新判断距离，短页填不满视口时可以继续加载。
+列表发出的 `load-more` 事件没有参数。首屏由业务发起请求。已有数据且 `hasMore` 为 `true`、`loading` 为 `false` 时，在视口接近数据末尾后，同一个已加载条目数只自动通知一次。末尾距离计入分组标题、行间距和列表内边距。追加成功会重新判断距离，短页填不满视口时可以继续加载。
 
 ```ts
 import refresh from '@iconify-icons/material-symbols/refresh'

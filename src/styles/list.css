@@ -1,19 +1,23 @@
 .mdv-list {
+  --mdv-list-padding: 8px;
+  --mdv-list-padding-inline: 0px;
+  --mdv-list-gap: 0px;
+
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0;
+  gap: var(--mdv-list-gap);
   margin: 0;
-  padding-block: 8px;
-  padding-inline: 0;
+  padding-block: var(--mdv-list-padding);
+  padding-inline: var(--mdv-list-padding-inline);
   color: var(--mdv-sys-color-on-surface);
   font-family: var(--mdv-sys-typescale-font-family);
   list-style: none;
 }
 
 .mdv-list--segmented {
-  gap: 2px;
-  padding: 8px;
+  --mdv-list-padding-inline: var(--mdv-list-padding);
+  --mdv-list-gap: 2px;
 }
 
 .mdv-virtual-list {
@@ -26,12 +30,17 @@
 .mdv-virtual-list__items {
   position: relative;
   display: block;
-  padding: 0;
+  box-sizing: border-box;
+}
+
+.mdv-virtual-list__items:not(.mdv-list--segmented, .mdv-list--grouped),
+.mdv-virtual-list__items.mdv-virtual-list__items--empty {
+  padding-block: 0;
 }
 
 .mdv-virtual-list__items > .mdv-virtual-list__item {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--mdv-list-padding-inline);
   box-sizing: border-box;
 }
 
@@ -69,14 +78,15 @@
   --mdv-list-item-background: var(--mdv-sys-color-surface-container);
 }
 
-/* Only the outer corners of a continuous run are large. The adjacent-sibling
-   rules also work in SSR, on reorder and across subheaders, without DOM observers. */
-.mdv-list--expressive.mdv-list--segmented
+/* 手写条目按相邻节点分段，数据列表按完整数据标记首尾。 */
+.mdv-list--expressive.mdv-list--segmented > .mdv-list-item.mdv-list-item--first,
+.mdv-list--expressive.mdv-list--segmented:not(.mdv-list--data)
   > .mdv-list-item:not(.mdv-list-item:not([hidden]) + .mdv-list-item) {
   --mdv-list-item-radius-top: var(--mdv-sys-shape-corner-large);
 }
 
-.mdv-list--expressive.mdv-list--segmented
+.mdv-list--expressive.mdv-list--segmented > .mdv-list-item.mdv-list-item--last,
+.mdv-list--expressive.mdv-list--segmented:not(.mdv-list--data)
   > .mdv-list-item:not(:has(+ .mdv-list-item:not([hidden]))) {
   --mdv-list-item-radius-bottom: var(--mdv-sys-shape-corner-large);
 }
@@ -543,7 +553,7 @@
   box-sizing: border-box;
   padding-block: 14px 8px;
   padding-inline: 16px;
-  color: var(--mdv-sys-color-on-surface-variant);
+  color: var(--mdv-sys-color-primary);
   font-size: var(--mdv-sys-typescale-title-small-size);
   font-weight: var(--mdv-sys-typescale-title-small-weight);
   letter-spacing: var(--mdv-sys-typescale-title-small-tracking);
@@ -553,6 +563,14 @@
 
 .mdv-list-subheader--inset {
   padding-inline-start: 56px;
+}
+
+.mdv-virtual-list__items > .mdv-list-subheader.mdv-virtual-list__item {
+  display: flex;
+  min-block-size: 0;
+  align-items: safe center;
+  overflow: hidden;
+  padding-block: 0;
 }
 
 .mdv-list-item__ripple-wave {

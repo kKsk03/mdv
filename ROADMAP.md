@@ -35,9 +35,15 @@ The Scaffold exposes `embeddedDrawerMarginBlock`, `embeddedDrawerMarginInline`, 
 
 Scrollbar width, color, and thumb and track styling follow the browser or application CSS. Tabs hide their scrollbar, and Drawer and Rail reserve a stable gutter. All six local CI checks passed, including 1,047 unit tests. Compiling the public theme and component styles with Tailwind confirmed that the only scrollbar-specific rules are the Tabs hiding rules and the two navigation gutters. Browser rendering remains unverified.
 
-`MdvVirtualList` adds fixed-height vertical rendering for large data sets with an item slot that can render `MdvListItem`. It can notify the application when scrolling approaches the end of the loaded rows. The application owns page requests, cursor state, and retry controls. The first release covers ordinary list content, links, and buttons. Mixed heights, grouping, segmented layout, and listbox selection need separate designs.
+`MdvVirtualList` renders large lists of fixed-height items with an item slot that can render `MdvListItem`. It can notify the application when scrolling approaches the end of the loaded rows. The application owns page requests, cursor state, and retry controls. The initial release covers ordinary list content, links, and buttons.
 
 All six local CI checks passed, including 1,051 unit tests, on Node 24.23.0 and pnpm 12.14.0. In Chrome, the Playground displayed 10,000 rows with up to 22 mounted during the tested scroll sequence. It preserved row focus, supported keyboard scrolling and activation, and verified short-page loading, retry, scroll position during append, and stopping on the final page. A separate Vue application passed type checking and rendered the component in Chrome using staged package exports and CSS. Packed installation, real touch, and screen-reader behavior remain open.
+
+`MdvList` and `MdvVirtualList` share the `MdvListGroup<T>` data model and item slot. Virtual lists support separately sized group headers and use the ordinary list variants and layouts. The Playground compares the two components with 5 pinned and 30 total announcements. Scope for individual item heights and virtualized listbox selection remains deferred.
+
+All six local CI checks passed, including 1,055 unit tests, on Node 24.23.0 and pnpm 12.14.0. An isolated Chrome check using the library build verified matching row offsets, colors, and corners in light and dark themes, a 2,144 px content height, full visibility of the final item, focus after group reorder, and group labels in the accessibility tree. Screen-reader speech and the EvolveNET Hub integration remain open.
+
+List subheaders use the theme's primary color to distinguish group labels from item text. All six local CI checks passed after this change, and a Chrome CSS fixture verified the default light and dark colors and scoped palette overrides in both list layouts. The tested colors met a 4.5:1 contrast ratio on the default surface in each mode.
 
 ## Next work
 
@@ -62,7 +68,7 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 
 ### Documentation follow-up
 
-- [ ] Add a bilingual `MdvVirtualList` guide with examples for 10,000 local rows and cursor pagination once the documentation site uses a published version that exports the component.
+- [ ] Extend the bilingual `MdvList` and `MdvVirtualList` guides with grouped data APIs and live examples after the documentation site upgrades to the package release that includes grouping.
 
 - [ ] Add the three embedded Scaffold dimension props to the bilingual documentation API and live example once the site uses a published version that includes them.
 

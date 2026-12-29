@@ -11,6 +11,19 @@ export type MdvListDivider = 'none' | 'full-width' | 'inset'
 export type MdvListValue = string | number
 export type MdvListModelValue = MdvListValue | MdvListValue[] | null
 
+export interface MdvListGroup<T> {
+  key: string | number
+  label: string
+  items: readonly T[]
+}
+
+export type MdvListItemKey<T> =
+  | ({
+      [Field in keyof T]-?: T[Field] extends MdvListValue ? Field : never
+    }[keyof T] &
+      string)
+  | ((item: T) => MdvListValue)
+
 export type MdvListLeading = 'icon' | 'avatar' | 'image' | 'checkbox' | 'radio' | 'switch'
 
 export type MdvListTrailing = 'icon' | 'text' | 'checkbox' | 'radio' | 'switch'

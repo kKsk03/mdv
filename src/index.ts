@@ -252,7 +252,9 @@ export type {
 export type { MdvBadgeContent, MdvBadgeVariant } from './components/badge.types'
 export type {
   MdvListDivider,
+  MdvListGroup,
   MdvListItemContentProps,
+  MdvListItemKey,
   MdvListItemSlotProps,
   MdvListLayout,
   MdvListLeading,

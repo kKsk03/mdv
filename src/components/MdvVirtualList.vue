@@ -1,34 +1,50 @@
 <script setup lang="ts" generic="T">
 import {
-  Comment,
-  cloneVNode,
   computed,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
+  onUpdated,
   ref,
   useTemplateRef,
   watch,
 } from 'vue'
 import type { VNode } from 'vue'
+import { createListRows, renderListRow } from './list-rows'
+import type {
+  MdvListGroup,
+  MdvListItemKey,
+  MdvListLayout,
+  MdvListValue,
+  MdvListVariant,
+} from './list.types'
 
 defineOptions({ name: 'MdvVirtualList' })
 
-type ItemKey = string | number
-type KeyField = {
-  [Field in keyof T]-?: T[Field] extends ItemKey ? Field : never
-}[keyof T] &
-  string
+type ListData<T> =
+  { items: readonly T[]; groups?: never } | { items?: never; groups: readonly MdvListGroup<T>[] }
 
 const props = withDefaults(
-  defineProps<{
-    items: readonly T[]
-    itemKey: KeyField | ((item: T) => ItemKey)
-    itemHeight: number
-    hasMore?: boolean
-    loading?: boolean
-    loadMoreThreshold?: number
-  }>(),
-  { hasMore: false, loading: false, loadMoreThreshold: 200 },
+  defineProps<
+    ListData<T> & {
+      itemKey: MdvListItemKey<T>
+      itemHeight: number
+      groupHeaderHeight?: number
+      variant?: MdvListVariant
+      layout?: MdvListLayout
+      hasMore?: boolean
+      loading?: boolean
+      loadMoreThreshold?: number
+    }
+  >(),
+  {
+    groupHeaderHeight: 48,
+    variant: 'baseline',
+    layout: 'standard',
+    hasMore: false,
+    loading: false,
+    loadMoreThreshold: 200,
+  },
 )
 const emit = defineEmits<{ 'load-more': [] }>()
 const slots = defineSlots<{
@@ -42,7 +58,9 @@ const viewport = useTemplateRef<HTMLDivElement>('viewport')
 const list = useTemplateRef<HTMLUListElement>('list')
 const scrollTop = ref(0)
 const viewportHeight = ref(0)
-const focused = ref<{ key: ItemKey; index: number } | null>(null)
+const geometry = ref({ paddingStart: 0, paddingEnd: 0, gap: 0 })
+const focusedKey = ref<MdvListValue | null>(null)
+let activeBeforeUpdate: HTMLElement | undefined
 let observer: ResizeObserver | undefined
 let fallbackView: Window | null = null
 let requestedLength: number | undefined
@@ -50,36 +68,53 @@ let requestedLength: number | undefined
 const rowHeight = computed(() =>
   Number.isFinite(props.itemHeight) && props.itemHeight > 0 ? props.itemHeight : 0,
 )
-const listHeight = computed(() => props.items.length * rowHeight.value)
-const rowOffset = computed(() => Math.min(listHeight.value, scrollTop.value))
-const startIndex = computed(() =>
-  Math.max(0, Math.floor(rowOffset.value / rowHeight.value) - overscan),
-)
-const endIndex = computed(() =>
-  Math.min(
-    props.items.length,
-    Math.ceil((rowOffset.value + viewportHeight.value) / rowHeight.value) + overscan,
-  ),
-)
+const data = computed(() => createListRows(props.items, props.groups, props.itemKey))
+const itemCount = computed(() => data.value.itemKeys.length)
+const grouped = computed(() => props.groups !== undefined)
+const hasRows = computed(() => itemCount.value > 0 && rowHeight.value > 0)
+const positioned = computed(() => {
+  if (!hasRows.value) return { rows: [], height: 0 }
 
-function keyOf(item: T): ItemKey {
-  const { itemKey } = props
-  return typeof itemKey === 'function' ? itemKey(item) : (item[itemKey] as ItemKey)
-}
-
-const focusedIndex = computed(() => {
-  const row = focused.value
-  if (!row) return -1
-  if (row.index < props.items.length && keyOf(props.items[row.index]!) === row.key) {
-    return row.index
-  }
-  return props.items.findIndex((item) => keyOf(item) === row.key)
+  const headerHeight =
+    Number.isFinite(props.groupHeaderHeight) && props.groupHeaderHeight > 0
+      ? props.groupHeaderHeight
+      : 48
+  const { paddingStart, paddingEnd, gap } = geometry.value
+  let top = paddingStart
+  const rows = data.value.rows.map((row) => {
+    const height = row.kind === 'header' ? headerHeight : rowHeight.value
+    const offset = top
+    top += height + gap
+    return { row, offset, height }
+  })
+  return { rows, height: top - gap + paddingEnd }
 })
 
+function findBoundary(beforeBoundary: (index: number) => boolean) {
+  let start = 0
+  let end = positioned.value.rows.length
+  while (start < end) {
+    const middle = Math.floor((start + end) / 2)
+    if (beforeBoundary(middle)) start = middle + 1
+    else end = middle
+  }
+  return start
+}
+
+const focusedIndex = computed(() =>
+  focusedKey.value === null
+    ? -1
+    : positioned.value.rows.findIndex(({ row }) => row.key === focusedKey.value),
+)
+
 const renderedIndexes = computed(() => {
-  if (!rowHeight.value) return []
-  const start = startIndex.value
-  const end = endIndex.value
+  const { rows, height } = positioned.value
+  const top = Math.min(height, scrollTop.value)
+  const bottom = top + viewportHeight.value
+  const firstVisible = findBoundary((index) => rows[index]!.offset + rows[index]!.height <= top)
+  const pastVisible = findBoundary((index) => rows[index]!.offset < bottom)
+  const start = Math.max(0, firstVisible - overscan)
+  const end = Math.min(rows.length, pastVisible + overscan)
   const indexes = Array.from({ length: end - start }, (_, index) => start + index)
 
   // 用户滚动时保留已经聚焦的行，避免浏览器丢失该行内的焦点。
@@ -90,23 +125,18 @@ const renderedIndexes = computed(() => {
 })
 
 function renderRows() {
-  return renderedIndexes.value.flatMap((index) => {
-    const item = props.items[index]!
-    const child = slots.item?.({ item, index }).find((node) => node.type !== Comment)
-    if (!child) return []
-    return [
-      cloneVNode(child, {
-        key: keyOf(item),
-        class: 'mdv-virtual-list__item',
-        style: {
-          insetBlockStart: `${index * rowHeight.value}px`,
-          blockSize: `${rowHeight.value}px`,
-          '--mdv-list-item-height': `${rowHeight.value}px`,
-        },
-        'aria-posinset': index + 1,
-        'aria-setsize': props.hasMore ? -1 : props.items.length,
-      }),
-    ]
+  return renderedIndexes.value.map((index) => {
+    const { row, offset, height } = positioned.value.rows[index]!
+    return renderListRow(row, slots.item, {
+      class: 'mdv-virtual-list__item',
+      style: {
+        insetBlockStart: `${offset}px`,
+        blockSize: `${height}px`,
+        '--mdv-list-item-height': row.kind === 'item' ? `${height}px` : undefined,
+      },
+      'aria-posinset': row.kind === 'item' ? row.index + 1 : undefined,
+      'aria-setsize': row.kind === 'item' ? (props.hasMore ? -1 : itemCount.value) : undefined,
+    })
   })
 }
 
@@ -117,40 +147,73 @@ function readScrollPosition() {
 function measureViewport() {
   viewportHeight.value = viewport.value?.clientHeight ?? 0
   readScrollPosition()
+  const element = list.value
+  const style = element?.ownerDocument.defaultView?.getComputedStyle(element)
+  if (!style) return
+  const paddingStart = Number.parseFloat(style.paddingBlockStart) || 0
+  const paddingEnd = Number.parseFloat(style.paddingBlockEnd) || 0
+  const gap = Number.parseFloat(style.rowGap) || 0
+  const previous = geometry.value
+  if (
+    paddingStart !== previous.paddingStart ||
+    paddingEnd !== previous.paddingEnd ||
+    gap !== previous.gap
+  ) {
+    geometry.value = { paddingStart, paddingEnd, gap }
+  }
 }
 
 function onFocusIn(event: FocusEvent) {
   const row = (event.target as Element | null)?.closest('.mdv-virtual-list__item')
   if (!row || row.parentElement !== list.value) {
-    focused.value = null
+    focusedKey.value = null
     return
   }
   const index = Number(row.getAttribute('aria-posinset')) - 1
-  focused.value =
-    index >= 0 && index < props.items.length ? { index, key: keyOf(props.items[index]!) } : null
+  focusedKey.value = data.value.itemKeys[index] ?? null
 }
 
 function onFocusOut(event: FocusEvent) {
-  if (!viewport.value?.contains(event.relatedTarget as Node | null)) focused.value = null
+  // 移动节点时浏览器会先发出无后继目标的 focusout，保留行到更新结束再检查焦点。
+  if (event.target === activeBeforeUpdate && !event.relatedTarget) return
+  if (!viewport.value?.contains(event.relatedTarget as Node | null)) focusedKey.value = null
 }
 
+onBeforeUpdate(() => {
+  const active = list.value?.ownerDocument.activeElement
+  activeBeforeUpdate =
+    focusedKey.value !== null && active instanceof HTMLElement && list.value?.contains(active)
+      ? active
+      : undefined
+})
+
+onUpdated(() => {
+  const active = activeBeforeUpdate
+  activeBeforeUpdate = undefined
+  if (!active) return
+  const document = active.ownerDocument
+  // 浏览器移动已聚焦的节点时可能失焦。仅在原节点仍存在且焦点落回页面时恢复。
+  if (list.value?.contains(active)) {
+    if (document.activeElement === document.body) active.focus({ preventScroll: true })
+    if (document.activeElement !== active) focusedKey.value = null
+  } else {
+    focusedKey.value = null
+    if (document.activeElement === document.body) viewport.value?.focus({ preventScroll: true })
+  }
+})
+
 const loadableLength = computed(() => {
-  if (
-    !props.items.length ||
-    !props.hasMore ||
-    props.loading ||
-    !viewportHeight.value ||
-    !rowHeight.value
-  )
-    return undefined
+  if (!hasRows.value || !props.hasMore || props.loading || !viewportHeight.value) return undefined
   const threshold = Number.isFinite(props.loadMoreThreshold)
     ? Math.max(0, props.loadMoreThreshold)
     : 200
-  if (listHeight.value - scrollTop.value - viewportHeight.value <= threshold) {
-    return props.items.length
+  if (positioned.value.height - scrollTop.value - viewportHeight.value <= threshold) {
+    return itemCount.value
   }
   return undefined
 })
+
+watch([() => props.layout, grouped, hasRows], measureViewport, { flush: 'post' })
 
 watch(
   loadableLength,
@@ -195,14 +258,22 @@ onBeforeUnmount(() => {
   >
     <ul
       ref="list"
-      class="mdv-list mdv-virtual-list__items"
+      class="mdv-list mdv-list--data mdv-virtual-list__items"
+      :class="[
+        'mdv-list--' + variant,
+        'mdv-list--' + layout,
+        {
+          'mdv-list--grouped': grouped,
+          'mdv-virtual-list__items--empty': !hasRows,
+        },
+      ]"
       role="list"
       :aria-busy="loading || undefined"
-      :style="{ blockSize: listHeight + 'px' }"
+      :style="{ blockSize: positioned.height + 'px' }"
     >
-      <component :is="row" v-for="row in renderRows()" :key="row.key!" />
+      <component :is="row" v-for="row in renderRows()" :key="row?.key" />
     </ul>
-    <slot v-if="!items.length && !loading" name="empty" />
+    <slot v-if="!itemCount && !loading" name="empty" />
     <slot name="footer" />
   </div>
 </template>

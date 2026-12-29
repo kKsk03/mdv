@@ -16,6 +16,66 @@ async function settle() {
 }
 
 describe('MdvList', () => {
+  it('renders data groups with continuous indexes, stable keys and selection across headings', async () => {
+    type Row = { id: number; value: string }
+    const first = { key: 1, label: '置顶', items: [{ id: 1, value: 'pinned-1' }] }
+    const second = {
+      key: '1',
+      label: '全部',
+      items: [
+        { id: 1, value: 'all-1' },
+        { id: 2, value: 'all-2' },
+        { id: 3, value: 'all-3' },
+      ],
+    }
+    const wrapper = mount(MdvList<Row>, {
+      attachTo: document.body,
+      props: {
+        groups: [first, { key: 'empty', label: '空组', items: [] }, second],
+        itemKey: 'id',
+        layout: 'segmented',
+        selectionMode: 'single',
+        modelValue: 'pinned-1',
+      },
+      slots: {
+        item: ({ item, index }: { item: Row; index: number }) =>
+          h(MdvListItem, { value: item.value, headline: `${index} ${item.value}` }),
+      },
+    })
+    await settle()
+
+    expect(wrapper.findAll('.mdv-list-subheader').map((header) => header.text())).toEqual([
+      '置顶',
+      '全部',
+    ])
+    const rows = wrapper.findAll('.mdv-list-item')
+    expect(rows.map((row) => row.text())).toEqual(['0 pinned-1', '1 all-1', '2 all-2', '3 all-3'])
+    expect(rows.map((row) => row.classes('mdv-list-item--first'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+    expect(rows.map((row) => row.classes('mdv-list-item--last'))).toEqual([
+      true,
+      false,
+      false,
+      true,
+    ])
+
+    const [pinned, allFirst] = wrapper.findAll<HTMLElement>('[role="option"]')
+    pinned!.element.focus()
+    await pinned!.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(allFirst!.element)
+    await allFirst!.trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['all-1']])
+
+    await wrapper.setProps({ groups: [second, first] })
+    expect(wrapper.findAll('[role="option"]')[0]!.element).toBe(allFirst!.element)
+    expect(allFirst!.text()).toBe('0 all-1')
+    expect(wrapper.findAll('[role="option"]')[3]!.element).toBe(pinned!.element)
+  })
+
   it('supports the four visual combinations and gives an explicit layout priority over the shorthand', async () => {
     for (const variant of ['expressive', 'baseline'] as MdvListVariant[]) {
       for (const layout of ['standard', 'segmented'] as MdvListLayout[]) {

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T = never">
 import {
   computed,
   nextTick,
@@ -14,9 +14,12 @@ import {
 } from 'vue'
 import type { VNode } from 'vue'
 import { mdvListKey } from './list-context'
+import { createListRows, renderListRow } from './list-rows'
 import type { ListRegistration } from './list-context'
 import type {
   MdvListDivider,
+  MdvListGroup,
+  MdvListItemKey,
   MdvListLayout,
   MdvListModelValue,
   MdvListSelectionMode,
@@ -25,19 +28,28 @@ import type {
 } from './list.types'
 
 defineOptions({ name: 'MdvList', inheritAttrs: false })
-defineSlots<{ default?(): VNode[] }>()
+const slots = defineSlots<{
+  default?(): VNode[]
+  item?(props: { item: T; index: number }): VNode[]
+}>()
+
+type ListData<T> =
+  | { groups?: never; itemKey?: never }
+  | { groups: readonly MdvListGroup<T>[]; itemKey: MdvListItemKey<T> }
 
 const model = defineModel<MdvListModelValue>({ default: null })
 const props = withDefaults(
-  defineProps<{
-    variant?: MdvListVariant
-    layout?: MdvListLayout
-    /** Shorthand for layout="segmented"; an explicit layout takes priority. */
-    segmented?: boolean
-    selectionMode?: MdvListSelectionMode
-    dividers?: MdvListDivider
-    lines?: 1 | 2 | 3
-  }>(),
+  defineProps<
+    ListData<T> & {
+      variant?: MdvListVariant
+      layout?: MdvListLayout
+      /** Shorthand for layout="segmented"; an explicit layout takes priority. */
+      segmented?: boolean
+      selectionMode?: MdvListSelectionMode
+      dividers?: MdvListDivider
+      lines?: 1 | 2 | 3
+    }
+  >(),
   {
     variant: 'expressive',
     segmented: false,
@@ -55,6 +67,16 @@ let disposed = false
 const layout = computed<MdvListLayout>(
   () => props.layout ?? (props.segmented ? 'segmented' : 'standard'),
 )
+
+const groupedRows = computed(() =>
+  props.groups && props.itemKey !== undefined
+    ? createListRows(undefined, props.groups, props.itemKey).rows
+    : [],
+)
+
+function renderGroupedRows() {
+  return groupedRows.value.map((row) => renderListRow(row, slots.item))
+}
 
 function isSelected(value: MdvListValue | undefined) {
   if (value === undefined || props.selectionMode === 'none') return false
@@ -250,9 +272,13 @@ defineExpose({
       'mdv-list--' + props.variant,
       'mdv-list--' + layout,
       'mdv-list--dividers-' + props.dividers,
+      { 'mdv-list--data': props.groups !== undefined },
     ]"
     @keydown="onKeydown"
   >
-    <slot />
+    <template v-if="props.groups !== undefined">
+      <component :is="row" v-for="row in renderGroupedRows()" :key="row?.key" />
+    </template>
+    <slot v-else />
   </ul>
 </template>

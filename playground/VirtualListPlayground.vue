@@ -5,12 +5,23 @@ import {
   MdvButton,
   MdvIcon,
   MdvIconButton,
+  MdvList,
   MdvListItem,
   MdvLoadingIndicator,
   MdvVirtualList,
 } from '@/index'
+import type { MdvListGroup } from '@/index'
 
 const itemHeight = 56
+const groupHeaderHeight = 48
+const announcements = Array.from({ length: 30 }, (_, index) => ({
+  id: index + 1,
+  title: `公告 ${index + 1}`,
+}))
+const announcementGroups: MdvListGroup<(typeof announcements)[number]>[] = [
+  { key: 'pinned', label: '置顶', items: announcements.slice(0, 5) },
+  { key: 'all', label: '全部', items: announcements },
+]
 
 function createRows(start: number, count: number) {
   return Array.from({ length: count }, (_, index) => {
@@ -97,6 +108,51 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-10">
+    <section aria-labelledby="virtual-demo-grouped-title" class="space-y-4">
+      <h2 id="virtual-demo-grouped-title" class="text-mdv-title-large">分组公告</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="min-w-0 space-y-2">
+          <h3 id="virtual-demo-grouped-virtual-title" class="text-mdv-title-medium">虚拟列表</h3>
+          <MdvVirtualList
+            id="virtual-demo-grouped-list"
+            aria-labelledby="virtual-demo-grouped-virtual-title"
+            class="h-80 rounded-mdv-large border border-mdv-outline-variant"
+            :groups="announcementGroups"
+            item-key="id"
+            :item-height="itemHeight"
+            :group-header-height="groupHeaderHeight"
+            variant="expressive"
+            layout="segmented"
+          >
+            <template #item="{ item }">
+              <MdvListItem :headline="item.title" />
+            </template>
+          </MdvVirtualList>
+        </div>
+        <div class="min-w-0 space-y-2">
+          <h3 id="virtual-demo-grouped-plain-title" class="text-mdv-title-medium">普通列表</h3>
+          <div
+            id="virtual-demo-grouped-plain"
+            role="group"
+            aria-labelledby="virtual-demo-grouped-plain-title"
+            tabindex="0"
+            class="h-80 overflow-auto rounded-mdv-large border border-mdv-outline-variant"
+          >
+            <MdvList
+              :groups="announcementGroups"
+              item-key="id"
+              variant="expressive"
+              layout="segmented"
+            >
+              <template #item="{ item }">
+                <MdvListItem :headline="item.title" />
+              </template>
+            </MdvList>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section ref="localExample" aria-labelledby="virtual-demo-local-title" class="space-y-4">
       <div>
         <h2 id="virtual-demo-local-title" class="text-mdv-title-large">一万条本地记录</h2>

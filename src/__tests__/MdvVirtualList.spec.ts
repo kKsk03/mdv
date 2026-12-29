@@ -187,4 +187,149 @@ describe('MdvVirtualList', () => {
     await wrapper.setProps({ items: createRows(3) })
     expect(wrapper.emitted('load-more')).toHaveLength(2)
   })
+
+  it('lays out grouped rows using their full positions and loads at the measured content tail', async () => {
+    const viewport = mockViewport(112)
+    const style = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudoElement) => {
+      const result = style(element, pseudoElement)
+      if (element.classList.contains('mdv-list--segmented')) {
+        result.paddingBlockStart = '8px'
+        result.paddingBlockEnd = '8px'
+        result.rowGap = '2px'
+      }
+      return result
+    })
+    const entries = createRows(30)
+    const pinned = { key: 'pinned', label: '置顶', items: entries.slice(0, 5) }
+    const all = { key: 'all', label: '全部', items: entries }
+    const wrapper = mount(VirtualList, {
+      props: {
+        groups: [{ key: 'empty', label: '空组', items: [] }, pinned, all],
+        itemKey: 'id',
+        itemHeight: rowHeight,
+        variant: 'expressive',
+        layout: 'segmented',
+        hasMore: true,
+        loadMoreThreshold: 0,
+      },
+      attrs: {
+        class: 'announcement-viewport',
+        style: { maxHeight: '112px' },
+        'aria-label': '公告',
+        'data-viewport': '',
+      },
+      slots: {
+        item: ({ item, index }: ItemSlot) => h(MdvListItem, { headline: `${index} ${item.label}` }),
+        footer: () => h('button', { type: 'button' }, '重试'),
+      },
+    })
+    await nextTick()
+
+    const element = wrapper.element as HTMLElement
+    const list = wrapper.get<HTMLUListElement>('ul')
+    const header = wrapper.get<HTMLElement>('.mdv-list-subheader')
+    expect(wrapper.classes()).toContain('announcement-viewport')
+    expect(wrapper.attributes('aria-label')).toBe('公告')
+    expect(element.style.maxHeight).toBe('112px')
+    expect(list.classes()).toEqual(
+      expect.arrayContaining(['mdv-list--expressive', 'mdv-list--segmented']),
+    )
+    expect(list.element.style.blockSize).toBe('2144px')
+    expect(header.text()).toBe('置顶')
+    expect(header.element.style.insetBlockStart).toBe('8px')
+    expect(header.element.style.blockSize).toBe('48px')
+    expect(header.attributes('aria-posinset')).toBeUndefined()
+    expect(header.attributes('aria-setsize')).toBeUndefined()
+    const first = list.get<HTMLElement>('li[aria-posinset="1"]')
+    expect(first.element.style.insetBlockStart).toBe('58px')
+    expect(first.classes()).toContain('mdv-list-item--first')
+
+    await viewport.scrollTo(element, 2031)
+    expect(wrapper.emitted('load-more')).toBeUndefined()
+    expect(list.find('.mdv-list-subheader').exists()).toBe(false)
+    const middle = list.findAll('.mdv-list-item')[0]!
+    expect(middle.classes()).not.toContain('mdv-list-item--first')
+    expect(middle.classes()).not.toContain('mdv-list-item--last')
+    const last = list.get<HTMLElement>('li[aria-posinset="35"]')
+    expect(last.text()).toBe('34 条目 30')
+    expect(last.element.style.insetBlockStart).toBe('2080px')
+    expect(last.classes()).toContain('mdv-list-item--last')
+    expect(last.attributes('aria-setsize')).toBe('-1')
+    await viewport.scrollTo(element, 2032)
+    expect(wrapper.emitted('load-more')).toHaveLength(1)
+
+    await wrapper.setProps({ loading: true })
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.get('button').text()).toBe('重试')
+    await wrapper.setProps({ groupHeaderHeight: 32 })
+    expect(list.element.style.blockSize).toBe('2112px')
+    expect(wrapper.emitted('load-more')).toHaveLength(1)
+
+    await wrapper.setProps({ groups: [pinned, { ...all, items: createRows(31) }] })
+    expect(list.element.style.blockSize).toBe('2170px')
+    expect(element.scrollTop).toBe(2032)
+    await viewport.scrollTo(element, 2058)
+    expect(wrapper.emitted('load-more')).toHaveLength(2)
+    await wrapper.setProps({ hasMore: false })
+    expect(list.get('li[aria-posinset="36"]').attributes('aria-setsize')).toBe('36')
+  })
+
+  it('keeps the focused copy with its group when duplicate items are reordered or scrolled away', async () => {
+    const viewport = mockViewport(112)
+    const items = createRows(30)
+    const pinned = { key: 'pinned', label: '置顶', items: items.slice(0, 1) }
+    const all = { key: 'all', label: '全部', items }
+    const wrapper = mount(VirtualList, {
+      attachTo: document.body,
+      props: { groups: [pinned, all], itemKey: 'id', itemHeight: rowHeight },
+      attrs: { 'data-viewport': '' },
+      slots: {
+        item: ({ item }: ItemSlot) =>
+          h(MdvListItem, { headline: item.label, href: `/items/${item.id}` }),
+      },
+    })
+    const element = wrapper.element as HTMLElement
+    const [pinnedLink, allLink] = wrapper.findAll<HTMLAnchorElement>('a[href="/items/1"]')
+    expect(pinnedLink!.element).not.toBe(allLink!.element)
+    expect(pinnedLink!.element.closest('li')?.classList).toContain('mdv-list-item--first')
+    expect(pinnedLink!.element.closest('li')?.classList).toContain('mdv-list-item--last')
+    pinnedLink!.element.focus()
+    await wrapper.setProps({ groups: [all, pinned] })
+    expect(document.activeElement).toBe(pinnedLink!.element)
+    expect(pinnedLink!.element.closest('li')?.getAttribute('aria-posinset')).toBe('31')
+    await viewport.scrollTo(element, rowHeight * 15)
+    expect(wrapper.findAll('a[href="/items/1"]').map((link) => link.element)).toEqual([
+      pinnedLink!.element,
+    ])
+
+    await wrapper.setProps({ groups: [all] })
+    expect(wrapper.find('a[href="/items/1"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(element)
+  })
+
+  it('treats entirely empty groups like empty flat data during initial loading', async () => {
+    mockViewport(112)
+    const wrapper = mount(VirtualList, {
+      props: {
+        groups: [{ key: 'empty', label: '空组', items: [] }],
+        itemKey: 'id',
+        itemHeight: rowHeight,
+        hasMore: true,
+        loading: true,
+      },
+      attrs: { 'data-viewport': '' },
+      slots: {
+        item: ({ item }: ItemSlot) => h('li', item.label),
+        empty: () => h('p', '暂无数据'),
+        footer: () => h('span', '页脚'),
+      },
+    })
+    expect(wrapper.text()).toBe('页脚')
+    expect(wrapper.get('ul').attributes('aria-busy')).toBe('true')
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.text()).toBe('暂无数据页脚')
+    expect(wrapper.find('li').exists()).toBe(false)
+    expect(wrapper.emitted('load-more')).toBeUndefined()
+  })
 })
