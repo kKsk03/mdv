@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9
+
+### Patch Changes
+
+- 0552259: Add independent round shapes and tonal fills to MdvChip and MdvChipButton, introduce static Chips, animate Filter selection and deselection with a spring, and restore ChipSet keyboard navigation when a native fieldset is re-enabled.
+
 ## 0.2.8
 
 ### Patch Changes
