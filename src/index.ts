@@ -273,15 +273,19 @@ export type {
   MdvSegmentedButtonValue,
 } from './components/segmented-button.types'
 export type {
+  MdvChipAppearance,
   MdvChipColor,
+  MdvChipShape,
   MdvChipSetModelValue,
   MdvChipSetSelection,
   MdvChipValue,
   MdvChipVariant,
 } from './components/chip.types'
 export type {
+  MdvChipButtonAppearance,
   MdvChipButtonColor,
   MdvChipButtonLength,
+  MdvChipButtonShape,
   MdvChipButtonSize,
 } from './components/chip-button.types'
 export type {

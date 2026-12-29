@@ -103,13 +103,13 @@ const pages = [
   {
     id: 'chip',
     label: 'Chip 纸片',
-    description: '对照四类纸片、选择与删除、键盘导航、图标、配色和布局。',
+    description: '对照五种纸片的小圆角、药丸形与填色，检查选择、删除、键盘和窄容器。',
     component: ChipPlayground,
   },
   {
     id: 'chip-button',
     label: 'ChipButton 纸片按钮',
-    description: '对照独立操作按钮的标准与紧凑尺寸、主题配色、链接和禁用状态。',
+    description: '组合检查药丸形、填色、尺寸和边框，对照按钮及链接的交互状态。',
     component: ChipButtonPlayground,
   },
   {

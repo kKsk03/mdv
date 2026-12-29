@@ -21,7 +21,13 @@ import { resolveChipColor } from './button-color'
 import { useButtonRipple } from './button-ripple'
 import { mdvChipSetKey } from './chip-context'
 import type { ChipAction } from './chip-context'
-import type { MdvChipColor, MdvChipValue, MdvChipVariant } from './chip.types'
+import type {
+  MdvChipAppearance,
+  MdvChipColor,
+  MdvChipShape,
+  MdvChipValue,
+  MdvChipVariant,
+} from './chip.types'
 
 defineOptions({ name: 'MdvChip', inheritAttrs: false })
 
@@ -35,6 +41,8 @@ const slots = defineSlots<{
 const props = withDefaults(
   defineProps<{
     variant?: MdvChipVariant
+    shape?: MdvChipShape
+    appearance?: MdvChipAppearance
     label?: string
     elevated?: boolean
     color?: MdvChipColor
@@ -53,6 +61,8 @@ const props = withDefaults(
   }>(),
   {
     variant: 'assist',
+    shape: 'square',
+    appearance: 'default',
     label: '',
     elevated: false,
     selected: undefined,
@@ -72,13 +82,14 @@ const attrs = useAttrs()
 const context = inject(mdvChipSetKey, undefined)
 const chipId = `mdv-chip-${useId()}`
 const root = useTemplateRef<HTMLSpanElement>('root')
-const primary = useTemplateRef<HTMLButtonElement | HTMLAnchorElement>('primary')
+const primary = useTemplateRef<HTMLButtonElement | HTMLAnchorElement | HTMLSpanElement>('primary')
 const removeButton = useTemplateRef<HTMLButtonElement>('removeButton')
 const surface = useTemplateRef<HTMLSpanElement>('surface')
 const removeSurface = useTemplateRef<HTMLSpanElement>('removeSurface')
 const labelElement = useTemplateRef<HTMLSpanElement>('labelElement')
 const renderedLabel = ref('')
 const localSelected = ref(false)
+const isStatic = computed(() => props.variant === 'static')
 const canSelect = computed(() => props.variant === 'filter' || props.variant === 'input')
 const removable = computed(() => canSelect.value && (props.removable ?? props.variant === 'input'))
 const decorativeTrailing = computed(() => canSelect.value && !removable.value && !!slots.trailing)
@@ -99,11 +110,11 @@ const selected = computed(
     !removeOnly.value &&
     (managed.value ? context!.isSelected(props.value) : (props.selected ?? localSelected.value)),
 )
-const disabled = computed(() => props.disabled || !!context?.disabled.value)
+const disabled = computed(() => !isStatic.value && (props.disabled || !!context?.disabled.value))
 const isLink = computed(
   () => (props.variant === 'assist' || props.variant === 'suggestion') && props.href !== undefined,
 )
-const elevated = computed(() => props.elevated && props.variant !== 'input')
+const elevated = computed(() => props.elevated && props.variant !== 'input' && !isStatic.value)
 const hasAvatar = computed(() => props.variant === 'input' && !!slots.avatar)
 const hasLeading = computed(() => !hasAvatar.value && !!slots.leading)
 const showCheck = computed(() => props.variant === 'filter' && selected.value)
@@ -120,7 +131,7 @@ function nativeDisabled(element = primary.value) {
 }
 
 const { ripple, showRipple, releaseRipple, finishRipple } = useButtonRipple({
-  disabled: () => nativeDisabled(),
+  disabled: () => isStatic.value || nativeDisabled(),
   isLink: () => isLink.value,
   surface: () => surface.value,
 })
@@ -142,14 +153,34 @@ function outerAttrs(): HTMLAttributes {
 
 function primaryAttrs() {
   const result = { ...attrs }
-  for (const key of ['class', 'style', 'dir', 'lang', 'hidden', 'type', 'role', 'tabindex'])
+  for (const key of [
+    'class',
+    'style',
+    'dir',
+    'lang',
+    'hidden',
+    'type',
+    'role',
+    'tabindex',
+    'tabIndex',
+  ])
     delete result[key]
+  if (isStatic.value || disabled.value) {
+    for (const key of Object.keys(result)) {
+      if (activationListener.test(key)) delete result[key]
+    }
+  }
+  if (isStatic.value) {
+    for (const key of ['accesskey', 'accessKey', 'contenteditable', 'contentEditable'])
+      delete result[key]
+    return result
+  }
   result.id = controlId.value
   result.tabindex = disabled.value
     ? -1
     : context
       ? context.tabIndex(chipId, 'primary')
-      : attrs.tabindex
+      : (attrs.tabindex ?? attrs.tabIndex)
   if (canSelect.value && !removeOnly.value && (selectable.value || props.selected !== undefined)) {
     result['aria-pressed'] = String(selected.value)
   }
@@ -157,11 +188,6 @@ function primaryAttrs() {
   if (isLink.value && disabled.value) {
     result.role = 'link'
     result['aria-disabled'] = 'true'
-  }
-  if (disabled.value) {
-    for (const key of Object.keys(result)) {
-      if (activationListener.test(key)) delete result[key]
-    }
   }
   return result
 }
@@ -221,18 +247,34 @@ function handleKeydown(event: KeyboardEvent) {
 
 function actions(): ChipAction[] {
   const result: ChipAction[] = []
-  if (primary.value) result.push({ part: 'primary', element: primary.value })
+  if (primary.value && (primary.value.tagName === 'BUTTON' || primary.value.tagName === 'A')) {
+    result.push({
+      part: 'primary',
+      element: primary.value as HTMLButtonElement | HTMLAnchorElement,
+    })
+  }
   if (removeButton.value) result.push({ part: 'remove', element: removeButton.value })
   return result
 }
 
-const unregister = context?.register({
-  id: chipId,
-  root: () => root.value,
-  actions,
-  disabled: () => disabled.value,
-  selected: () => selected.value,
-})
+let unregister: (() => void) | undefined
+function syncRegistration() {
+  if (props.variant === 'static') {
+    unregister?.()
+    unregister = undefined
+    return
+  }
+  if (context && !unregister) {
+    unregister = context.register({
+      id: chipId,
+      root: () => root.value,
+      actions,
+      disabled: () => disabled.value,
+      selected: () => selected.value,
+    })
+  }
+}
+syncRegistration()
 
 function refresh() {
   renderedLabel.value = labelElement.value?.textContent?.trim() ?? ''
@@ -241,6 +283,13 @@ function refresh() {
 
 onMounted(refresh)
 onUpdated(refresh)
+watch(
+  () => props.variant,
+  () => {
+    syncRegistration()
+    context?.syncTabIndices()
+  },
+)
 onDeactivated(() => {
   ripple.value = null
   removalRipple.ripple.value = null
@@ -293,12 +342,15 @@ defineExpose({
       'mdv-chip',
       `mdv-chip--${props.variant}`,
       {
+        'mdv-chip--round': props.shape === 'round',
+        'mdv-chip--tonal': props.appearance === 'tonal',
         'mdv-chip--selected': selected,
         'mdv-chip--elevated': elevated,
         'mdv-chip--disabled': disabled,
         'mdv-chip--colored': !!colors,
         'mdv-chip--avatar': hasAvatar,
         'mdv-chip--has-leading': hasLeading || showCheck,
+        'mdv-chip--sliding-check': props.variant === 'filter' && !hasLeading,
         'mdv-chip--has-trailing': decorativeTrailing || removable,
         'mdv-chip--two-actions': removable && !removeOnly,
       },
@@ -306,7 +358,7 @@ defineExpose({
   >
     <span ref="surface" class="mdv-chip__surface" aria-hidden="true">
       <span
-        v-if="ripple"
+        v-if="!isStatic && ripple"
         :key="ripple.key"
         class="mdv-chip__ripple"
         :class="{ 'mdv-chip__ripple--released': ripple.released }"
@@ -324,13 +376,13 @@ defineExpose({
       </span>
     </span>
     <component
-      :is="isLink ? 'a' : 'button'"
+      :is="isStatic ? 'span' : isLink ? 'a' : 'button'"
       ref="primary"
       v-bind="primaryAttrs()"
       class="mdv-chip__primary"
-      :type="isLink ? undefined : 'button'"
-      :href="isLink && !disabled ? props.href : undefined"
-      :disabled="!isLink && disabled ? true : undefined"
+      :type="isStatic || isLink ? undefined : 'button'"
+      :href="!isStatic && isLink && !disabled ? props.href : undefined"
+      :disabled="!isStatic && !isLink && disabled ? true : undefined"
       @click.capture="preventDisabledActivation"
       @auxclick.capture="preventDisabledActivation"
       @dblclick.capture="preventDisabledActivation"

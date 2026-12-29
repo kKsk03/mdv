@@ -1,6 +1,10 @@
-import type { MdvChipColor } from './chip.types'
+import type { MdvChipAppearance, MdvChipColor, MdvChipShape } from './chip.types'
 
 export type MdvChipButtonColor = MdvChipColor
+
+export type MdvChipButtonAppearance = MdvChipAppearance
+
+export type MdvChipButtonShape = MdvChipShape
 
 /** CSS length accepted by the ChipButton sizing props. Numeric values are pixels. */
 export type MdvChipButtonLength = string | number

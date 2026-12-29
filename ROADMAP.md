@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-10. Published baseline: **@mdv-ui/mdv 0.1.10**.
+Updated: 2026-12-29. Published baseline: **@mdv-ui/mdv 0.1.10**.
 
 Material Design Vue has completed its initial component and delivery milestones. The next stage is adoption in a business application, using the published package and prioritizing fixes from reproducible integration feedback. New components and public capabilities still require an agreed scope; deferred candidates have no assigned release or deadline.
 
@@ -19,9 +19,11 @@ Material Design Vue has completed its initial component and delivery milestones.
 
 **Upgrade consideration:** 0.1.10 removed default text and accessible names from component controls. Applications now supply the copy and names they need; native validation remains in place. See the [0.1.10 changelog entry](./CHANGELOG.md#0110) for migration guidance.
 
-Component completion refers to the agreed scope, not every optional Material variant. `MdvChipButton` is the current component extension and still needs validation before it can be considered complete.
+`MdvChip` and `MdvChipButton` support a round shape and tonal fills. `MdvChip` also supports static labels and short values that remain available to assistive technology and stay out of keyboard navigation. Selected tonal Filters use the stronger accent color and retain the check mark and pressed state. Filter selection uses a spring-shaped CSS transition for the check mark slot or leading icon, with the container radius controlled by `shape`.
 
-The `MdvChipButton` changes passed the local CI checks: type checking, all 1,036 unit tests, lint, formatting, the library build, and declaration generation. Package consumption and browser validation remain open.
+The Chip Playground compares all five purposes across both shapes and appearances. It includes side-by-side light and dark palettes, Filter states and motion, keyboard and removal exercises, narrow and RTL layouts, and native forms. ChipButton has live appearance, size, border, and disabled controls. Chrome 159 verified these previews at desktop and 360px widths and checked focus outlines and disabled text with forced colors emulated. ChipSet now restores a Tab stop after a native fieldset is enabled again. A nested-fieldset regression test and real Tab navigation cover this behavior.
+
+All six local CI checks passed on Node 24.23.0 and pnpm 12.14.0, including 1,062 unit tests. The built package rendered a round Chip inside a native fieldset in SSR. Chrome verified keyboard navigation in mixed sets, static text in the accessibility tree, and tonal ChipButton rendering for buttons and links. Frame sampling verified Filter overshoot on selection and deselection, quick reversal, RTL label spacing, a fixed slot width with a leading icon, and immediate updates with reduced motion enabled.
 
 `MdvAvatar` adds reusable identity display for member lists, comments, and profile cards. It uses a native image with shape and size presets and custom dimensions. Consumers can handle image errors through the native `error` event. All six local CI checks passed, including 1,041 unit tests. An isolated Chrome check verified dimensions, circular clipping, a narrow flex layout, and the native image error event.
 
@@ -64,7 +66,7 @@ Earlier evidence includes selected SSR and hydration tests, first-release packag
 - [ ] Extend SSR and hydration validation as applications require it, including stable IDs, request isolation, focus, and edits made before hydration. Measure the consuming build when investigating size, separating JavaScript, full CSS, fonts, and dynamic color.
 - [ ] Verify `MdvAvatar` in a consuming application after release and update the documentation site's Material Design Vue dependency to a published version that exports it.
 - [ ] Verify `MdvAvatarButton` in a consuming application after release, including menu composition, disabled behavior, keyboard focus, touch target sizing, and image-error handling.
-- [ ] Verify `MdvChipButton` package exports in a consuming project and check the playground layout and interaction in a real browser. Check both border settings, including keyboard focus and forced colors. The docs checkout still uses `@mdv-ui/mdv` 0.1.10, which does not export this component, so its type check, tests, and build await a compatible package dependency.
+- [ ] Verify the round, tonal, and static Chip options in an application using the released package. Check real touch, screen-reader behavior, and forced colors, including ChipButton with and without its border.
 
 ### Documentation follow-up
 
@@ -121,6 +123,7 @@ Maps, charts, rich-text/code editors, diagrams, Gantt views, and PDF viewers rem
 - Select and Autocomplete use their own listbox, not Menu; keep full hit targets for inset Expressive state surfaces and preserve full-row Baseline states.
 - Preserve intentional scope boundaries: classic Segmented Button/Navigation Drawer, action-only ordinary Button, Modal/Fullscreen date ranges, and Carousel without autoplay or infinite looping. Select is single-choice; Autocomplete permits free text and delegates remote requests to the application. Discuss any expansion before changing these contracts.
 - Keep `MdvChipButton` as an independent action for compact spaces such as toolbar, dialog, and table-row actions. `size` accepts `standard`, `compact`, or a CSS length / numeric pixel value for the visible surface. `labelSize` and `paddingInline` allow independent label and inline-padding control. `border` defaults to `true` and can hide the outline while preserving the keyboard focus ring. The component preserves a 48px interaction target, supports native button/link behavior, and does not join ChipSet selection or removal. Its styles remain independent from `MdvChip`.
+- Keep Chip purpose, shape, and fill independent. Static Chips render text in a span and skip ChipSet navigation. Tonal fills use the selected theme or seed color and can be combined with elevation where the variant supports it.
 
 ## Releases and maintenance
 

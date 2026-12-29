@@ -59,6 +59,147 @@ function filterExample(
 }
 
 describe('MdvChip', () => {
+  it('renders static tonal chips as non-interactive content with theme-paired colors', async () => {
+    const click = vi.fn<(event: MouseEvent) => void>()
+    const wrapper = mount(MdvChip, {
+      props: { variant: 'static', shape: 'round', appearance: 'tonal', color: 'tertiary' },
+      attrs: { onClick: click, id: 'status-chip', 'aria-label': 'Status' },
+      slots: { default: '已发布' },
+    })
+
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining(['mdv-chip--static', 'mdv-chip--round', 'mdv-chip--tonal']),
+    )
+    expect(wrapper.get('.mdv-chip__primary').element.tagName).toBe('SPAN')
+    expect(wrapper.get('.mdv-chip__primary').attributes()).toMatchObject({
+      id: 'status-chip',
+      'aria-label': 'Status',
+    })
+    expect(wrapper.find('button, a').exists()).toBe(false)
+    expect(
+      (wrapper.element as HTMLElement).style.getPropertyValue('--mdv-chip-container-color'),
+    ).toBe('var(--mdv-sys-color-tertiary-container)')
+    expect(
+      (wrapper.element as HTMLElement).style.getPropertyValue('--mdv-chip-on-container-color'),
+    ).toBe('var(--mdv-sys-color-on-tertiary-container)')
+
+    await wrapper.get('.mdv-chip__primary').trigger('click')
+    expect(click).not.toHaveBeenCalled()
+    expect(wrapper.emitted('update:selected')).toBeUndefined()
+  })
+
+  it('renders a static chip as presentational content without an interactive control', () => {
+    const wrapper = mount(MdvChip, {
+      props: { variant: 'static', label: '已同步', shape: 'round', appearance: 'tonal' },
+      attrs: {
+        id: 'sync-status',
+        'aria-label': '同步状态',
+        'data-kind': 'status',
+        role: 'button',
+        tabIndex: 0,
+        contenteditable: true,
+      },
+      slots: { leading: () => h('span', { 'data-leading-icon': '' }, '✓') },
+    })
+
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining(['mdv-chip--static', 'mdv-chip--round', 'mdv-chip--tonal']),
+    )
+    expect(wrapper.get('.mdv-chip__primary').attributes()).toMatchObject({
+      id: 'sync-status',
+      'aria-label': '同步状态',
+      'data-kind': 'status',
+    })
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('a').exists()).toBe(false)
+    expect(wrapper.find('[role="button"]').exists()).toBe(false)
+    expect(wrapper.get('.mdv-chip__primary').attributes('tabindex')).toBeUndefined()
+    expect(wrapper.get('.mdv-chip__primary').attributes('contenteditable')).toBeUndefined()
+    expect(wrapper.text()).toContain('已同步')
+    expect(wrapper.find('[data-leading-icon]').exists()).toBe(true)
+  })
+
+  it('keeps static chips out of ChipSet roving focus and restores registration when switching variants', async () => {
+    const variant = ref<'assist' | 'static'>('assist')
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(
+            MdvChipSet,
+            { label: '标签' },
+            { default: () => h(MdvChip, { variant: variant.value, label: '项目' }) },
+          ),
+      }),
+      { attachTo: document.body },
+    )
+
+    const group = wrapper.getComponent(MdvChipSet)
+    expect(wrapper.find('button').exists()).toBe(true)
+    expect(wrapper.find('button').attributes('tabindex')).toBe('0')
+    expect(group.attributes('tabindex')).toBe('-1')
+
+    variant.value = 'static'
+    await settle()
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(group.attributes('tabindex')).toBe('-1')
+
+    variant.value = 'assist'
+    await settle()
+    expect(wrapper.find('button').exists()).toBe(true)
+    expect(wrapper.find('button').attributes('tabindex')).toBe('0')
+    expect(group.attributes('tabindex')).toBe('-1')
+  })
+
+  it('applies the round shape and tonal appearance while preserving local color roles', () => {
+    const wrapper = mount(MdvChip, {
+      props: { label: '重点', shape: 'round', appearance: 'tonal', color: 'tertiary' },
+    })
+    const root = wrapper.element as HTMLElement
+
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining(['mdv-chip--round', 'mdv-chip--tonal', 'mdv-chip--colored']),
+    )
+    expect(root.style.getPropertyValue('--mdv-chip-color')).toBe('var(--mdv-sys-color-tertiary)')
+    expect(root.style.getPropertyValue('--mdv-chip-container-color')).toBe(
+      'var(--mdv-sys-color-tertiary-container)',
+    )
+    expect(root.style.getPropertyValue('--mdv-chip-on-container-color')).toBe(
+      'var(--mdv-sys-color-on-tertiary-container)',
+    )
+  })
+
+  it('skips static and disabled chips in a mixed set and still toggles a tonal filter', async () => {
+    const wrapper = mount(MdvChipSet, {
+      attachTo: document.body,
+      slots: {
+        default: () => [
+          h(MdvChip, { variant: 'filter', appearance: 'tonal', label: '仅看公告' }),
+          h(MdvChip, { variant: 'static', appearance: 'tonal', label: '128 条' }),
+          h(MdvChip, { variant: 'filter', appearance: 'tonal', label: '已归档', disabled: true }),
+          h(MdvChip, { variant: 'filter', appearance: 'tonal', label: '仅看更新', elevated: true }),
+        ],
+      },
+    })
+    const [announcements, archived, updates] = wrapper.findAll('button')
+
+    expect(announcements!.attributes('tabindex')).toBe('0')
+    expect(archived!.attributes('disabled')).toBeDefined()
+    expect(updates!.attributes('tabindex')).toBe('-1')
+    expect(wrapper.find('.mdv-chip--static [tabindex]').exists()).toBe(false)
+
+    announcements!.element.focus()
+    await announcements!.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(updates!.element)
+    expect(updates!.attributes('tabindex')).toBe('0')
+    expect(updates!.attributes('aria-pressed')).toBe('false')
+
+    await updates!.trigger('click')
+    expect(updates!.attributes('aria-pressed')).toBe('true')
+    expect(
+      wrapper.find('.mdv-chip--elevated.mdv-chip--selected .mdv-chip__check--visible').exists(),
+    ).toBe(true)
+  })
+
   it('uses a non-submitting action and forwards native attributes to it and layout attributes outside', () => {
     const wrapper = mount(MdvChip, {
       props: { label: '加入日历' },
@@ -614,6 +755,52 @@ describe('MdvChipSet', () => {
       wrapper.findAll('button').every((button) => button.attributes('tabindex') === '-1'),
     ).toBe(true)
     expect(wrapper.attributes('tabindex')).toBe('-1')
+  })
+
+  it('restores one roving tab stop as native fieldsets enable and disable chip actions', async () => {
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h('fieldset', { disabled: true, 'data-outer': '' }, [
+            h('fieldset', { disabled: true, 'data-inner': '' }, [
+              h(MdvChipSet, { label: '附件' }, () =>
+                h(MdvChip, { variant: 'input', label: '附件', removeLabel: '删除附件' }),
+              ),
+            ]),
+          ]),
+      }),
+      { attachTo: document.body },
+    )
+    const outer = wrapper.get<HTMLFieldSetElement>('[data-outer]').element
+    const inner = wrapper.get<HTMLFieldSetElement>('[data-inner]').element
+    const primary = wrapper.get<HTMLButtonElement>('.mdv-chip__primary')
+    const remove = wrapper.get<HTMLButtonElement>('.mdv-chip__remove')
+    const actions = [primary.element, remove.element]
+
+    expect(actions.map((action) => action.tabIndex)).toEqual([-1, -1])
+
+    inner.disabled = false
+    await settle()
+    expect(actions.every((action) => action.matches(':disabled'))).toBe(true)
+    expect(actions.map((action) => action.tabIndex)).toEqual([-1, -1])
+
+    outer.disabled = false
+    await settle()
+    expect(actions.some((action) => action.matches(':disabled'))).toBe(false)
+    expect(actions.map((action) => action.tabIndex)).toEqual([0, -1])
+    primary.element.focus()
+    await primary.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(remove.element)
+    expect(actions.map((action) => action.tabIndex)).toEqual([-1, 0])
+    remove.element.blur()
+
+    inner.disabled = true
+    await settle()
+    expect(actions.map((action) => action.tabIndex)).toEqual([-1, -1])
+
+    inner.disabled = false
+    await settle()
+    expect(actions.map((action) => action.tabIndex).sort()).toEqual([-1, 0])
   })
 
   it('keeps form actions non-submitting and exposes only owned focus methods', () => {

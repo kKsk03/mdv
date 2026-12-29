@@ -9,6 +9,25 @@ afterEach(() => {
 })
 
 describe('MdvChipButton', () => {
+  it('supports the round shape and tonal appearance with the existing local color roles', () => {
+    const wrapper = mount(MdvChipButton, {
+      props: { label: '主要操作', shape: 'round', appearance: 'tonal', color: 'primary' },
+    })
+
+    expect(wrapper.classes()).toEqual(
+      expect.arrayContaining(['mdv-chip-button--round', 'mdv-chip-button--tonal']),
+    )
+    expect((wrapper.element as HTMLElement).style.getPropertyValue('--mdv-chip-button-color')).toBe(
+      'var(--mdv-sys-color-primary)',
+    )
+    expect(wrapper.element.style.getPropertyValue('--mdv-chip-button-container-color')).toBe(
+      'var(--mdv-sys-color-primary-container)',
+    )
+    expect(wrapper.element.style.getPropertyValue('--mdv-chip-button-on-container-color')).toBe(
+      'var(--mdv-sys-color-on-primary-container)',
+    )
+  })
+
   it('renders a standard non-submitting button and forwards native attributes', () => {
     const wrapper = mount(MdvChipButton, {
       props: { label: '找回密码' },
@@ -110,7 +129,7 @@ describe('MdvChipButton', () => {
     )
   })
 
-  it('shows the border by default and reacts to changes to the border prop', async () => {
+  it('shows the border by default and reacts to the border prop', async () => {
     const wrapper = mount(MdvChipButton, { props: { color: 'tertiary' } })
 
     expect(wrapper.classes()).not.toContain('mdv-chip-button--borderless')

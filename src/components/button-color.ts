@@ -37,6 +37,7 @@ export function resolveChipColor(color: unknown): Readonly<CSSProperties> | unde
 
   const style = Object.freeze({
     '--mdv-chip-color': colors['--mdv-button-color'],
+    '--mdv-chip-on-color': colors['--mdv-button-on-color'],
     '--mdv-chip-container-color': colors['--mdv-button-container-color'],
     '--mdv-chip-on-container-color': colors['--mdv-button-on-container-color'],
   })
@@ -54,6 +55,8 @@ export function resolveChipButtonColor(color: unknown): Readonly<CSSProperties> 
 
   const style = Object.freeze({
     '--mdv-chip-button-color': colors['--mdv-chip-color'],
+    '--mdv-chip-button-container-color': colors['--mdv-chip-container-color'],
+    '--mdv-chip-button-on-container-color': colors['--mdv-chip-on-container-color'],
   })
   chipButtonStyles.set(colors, style)
   return style

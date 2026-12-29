@@ -4,8 +4,10 @@ import type { VNode } from 'vue'
 import { resolveChipButtonColor } from './button-color'
 import { useButtonRipple } from './button-ripple'
 import type {
+  MdvChipButtonAppearance,
   MdvChipButtonColor,
   MdvChipButtonLength,
+  MdvChipButtonShape,
   MdvChipButtonSize,
 } from './chip-button.types'
 
@@ -24,6 +26,8 @@ const props = withDefaults(
     label?: string
     border?: boolean
     color?: MdvChipButtonColor
+    appearance?: MdvChipButtonAppearance
+    shape?: MdvChipButtonShape
     disabled?: boolean
     /** 提供 href（包括空字符串）时使用原生链接。 */
     href?: string
@@ -32,6 +36,8 @@ const props = withDefaults(
     size: 'standard',
     label: '',
     border: true,
+    appearance: 'default',
+    shape: 'square',
     disabled: false,
   },
 )
@@ -41,6 +47,7 @@ const root = useTemplateRef<HTMLButtonElement | HTMLAnchorElement>('root')
 const surface = useTemplateRef<HTMLSpanElement>('surface')
 const isLink = computed(() => props.href !== undefined)
 const colors = computed(() => resolveChipButtonColor(props.color))
+const showBorder = computed(() => props.border)
 const presetSize = computed(() =>
   props.size === 'standard' || props.size === 'compact' ? props.size : undefined,
 )
@@ -138,8 +145,10 @@ defineExpose({
       'mdv-chip-button',
       `mdv-chip-button--${presetSize ?? 'custom-size'}`,
       {
-        'mdv-chip-button--borderless': !props.border,
+        'mdv-chip-button--borderless': !showBorder,
         'mdv-chip-button--colored': !!colors,
+        'mdv-chip-button--tonal': props.appearance === 'tonal',
+        'mdv-chip-button--round': props.shape === 'round',
         'mdv-chip-button--disabled': props.disabled,
       },
     ]"

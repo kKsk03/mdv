@@ -146,6 +146,8 @@ MDV derives CSS values from the current official tables and measurements and use
 
 MDV independently implements the Vue components, group selection, keyboard navigation, independent removal actions, and focus restoration without introducing the Material Web runtime. Icons reuse the Material Symbols data described below. The original Apache License 2.0 text is preserved below.
 
+The Filter Chip's spring-driven icon spacing and separate icon fades follow [MChip.vue](https://github.com/m3ui-vue/m3ui-vue/blob/main/src/components/MChip.vue) and [motion.ts](https://github.com/m3ui-vue/m3ui-vue/blob/main/src/composables/motion.ts), Copyright (c) 2026 Fadel, MIT. The full MIT license appears below under "m3ui-vue Tabs spring algorithm". Material Design Vue uses CSS transitions with a sampled Expressive FastSpatial curve (damping ratio 0.6, stiffness 800) for spacing. The `shape` prop continues to control the container radius.
+
 ## Material 3 Segmented Button specifications and tokens
 
 - Specification sources: https://m3.material.io/components/segmented-buttons/specs, https://m3.material.io/components/segmented-buttons/guidelines, and the accessibility page.

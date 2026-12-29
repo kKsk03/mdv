@@ -1220,7 +1220,7 @@ stops 开启时，手柄及轨道在拖动、点击和键盘切换档位时保�
 
 ## MdvChip
 
-按 [Material 3 Chip 规格](https://m3.material.io/components/chips/specs)实现四类纸片及 MdvChipSet。当前约定范围已完成项目检查与开发预览验收；提供行为／SSR／hydration 用例和独立预览，真实安装包消费验证随发布准备安排。
+Assist、Filter、Input 和 Suggestion 是四类交互纸片，遵循 [Material 3 Chip 规格](https://m3.material.io/components/chips/specs)。Material Design Vue 扩展了 `static` 用途、药丸形和填色外观。用途、形状和填色可独立组合。
 
 ```vue
 <script setup lang="ts">
@@ -1239,7 +1239,15 @@ const tags = ref(['设计讨论', '发布准备'])
   </MdvChipSet>
 
   <MdvChipSet v-model="filters" selection="multiple" label="筛选内容">
-    <MdvChip variant="filter" value="image" label="图片" />
+    <MdvChip variant="static" shape="round" appearance="tonal" color="primary">
+      已发布
+    </MdvChip>
+    <MdvChip variant="filter" shape="round" appearance="tonal" color="tertiary" value="image">
+      图片
+    </MdvChip>
+    <MdvChip variant="static" shape="round" appearance="tonal" color="secondary">
+      128 条
+    </MdvChip>
     <MdvChip variant="filter" value="video" label="视频" />
     <MdvChip variant="filter" value="recent" label="最近一周" />
   </MdvChipSet>
@@ -1260,29 +1268,33 @@ const tags = ref(['设计讨论', '发布准备'])
 
 | Prop／模型                     | 类型／说明                                                       | 默认值                             |
 | ------------------------------ | ---------------------------------------------------------------- | ---------------------------------- |
-| `variant`                      | `assist`／`filter`／`input`／`suggestion`，表示用途              | `assist`                           |
+| `variant`                      | `assist`／`filter`／`input`／`suggestion`／`static`，表示用途    | `assist`                           |
+| `shape`                        | `square` 使用小圆角，`round` 使用两端全圆的药丸形                 | `square`                           |
+| `appearance`                   | `default` 使用变体默认外观，`tonal` 使用有色容器                  | `default`                          |
 | `label`                        | 标签；默认插槽优先显示                                       | `''`                               |
-| `elevated`                     | Assist、Filter、Suggestion 的抬升外观；Input 忽略此项            | `false`                            |
+| `elevated`                     | Assist、Filter、Suggestion 的抬升外观，可与 `tonal` 组合         | `false`                            |
 | `selected`／`v-model:selected` | Filter／Input 的选中状态                                         | 未提供时内部从 `false` 开始        |
 | `selectable`                   | 点击主体请求切换选中；Assist／Suggestion 不参与选择              | Filter 为 `true`，Input 为 `false` |
 | `removable`                    | 显示并启用尾部删除；仅 Filter／Input 可用                        | Input 为 `true`，Filter 为 `false` |
 | `removeOnly`                   | Input 整颗纸片只执行删除，合为一个焦点目标；须同时允许删除       | `false`                            |
 | `removeLabel`                  | 删除动作的独立可访问名称                                         | 未设置；缺失时不生成名称 |
-| `disabled`                     | 禁用主体和删除操作                                               | `false`                            |
-| `color`                        | 七种现有语义色或 `#RGB`／`#RRGGBB` 种子色                        | 保留官方默认角色                   |
+| `disabled`                     | 禁用交互纸片的主体和删除操作                                     | `false`                            |
+| `color`                        | 七种现有语义色或 `#RGB`／`#RRGGBB` 种子色                        | 填色用 `primary`，默认外观沿用变体角色 |
 | `value`                        | `string`／`number`；在 ChipSet 的单多选模式中标识可选择的 Filter | 不提供                             |
 | `href`                         | Assist／Suggestion 的原生链接地址                                | 不提供                             |
 
 Assist 执行上下文操作，Suggestion 提供建议；Filter 用来筛选，选中时显示前置勾；Input 表示已输入的标签、文件或联系人。Input 默认主体点击只执行外部业务操作；显式开启 `selectable` 后才自动请求切换选中，选中不自动增加 Filter 的勾。普通按钮固定使用 `type="button"`。
 
+`static` 适合展示标签、状态和简短数据。主体渲染为普通 `<span>`，文字可由读屏读取。静态纸片跳过 Tab 和组内方向键导航，且没有悬停、按压和波纹反馈。
+
 独立 Filter 或可选择的 Input 可以绑定 `v-model:selected`。未提供 selected 时内部维护选中；显式传入 selected 后以传入值为准，`update:selected` 请求父级更新，父级拒绝时不会保留虚假的选中状态。使用方的原生 click 监听先于选择处理，可以通过 `preventDefault()` 取消这次选择。关闭 selectable 后仍可通过 selected 呈现业务管理的状态。
 
-`href` 为 Assist／Suggestion 启用 `<a>`；`target`、`rel`、`download` 等原生属性透传，不默认新开页。Filter／Input 忽略 href，并在开发环境提示。禁用链接移除地址，设置 link 语义、aria-disabled 与 tabindex，阻止激活；恢复后还原地址。
+`href` 为 Assist／Suggestion 启用 `<a>`；`target`、`rel`、`download` 等原生属性透传，不默认新开页。在其他变体提供 `href` 时，开发环境会提示其适用范围。禁用链接移除地址，设置 link 语义、aria-disabled 与 tabindex，阻止激活；恢复后还原地址。
 
 ### 内容、外观与删除
 
 - 默认插槽自定义标签，接收 `{ selected }`。
-- `leading` 提供前置图标，接收 `{ selected }`；Filter 选中后平滑切换为内置 Material Symbols 勾，预留区域随状态展开／收回。
+- `leading` 提供前置图标，接收 `{ selected }`。Filter 在前置图标与内置 Material Symbols 勾之间切换时，图标带缩放回弹。没有前置图标时，勾选区域随选中和取消选中弹性展开或收回。两种过渡都遵循系统的减少动态效果设置。
 - `avatar` 仅供 Input 使用，优先于 leading，呈现 24px 圆形内容。
 - `trailing` 在可删除的 Chip 中替换关闭图形，删除按钮和事件仍由组件管理；在不可删除的 Filter／Input 中作为主体末端的装饰图标，例如菜单箭头。Assist／Suggestion 不提供尾部操作。
 - 图标和头像隐藏于辅助技术；插槽内使用 MdvIcon 或图片，不嵌套交互控件。
@@ -1291,9 +1303,11 @@ Assist 执行上下文操作，Suggestion 提供建议；Filter 用来筛选，�
 
 默认可见高度 32px、圆角 8px、图标 18px，使用现有 Label Large 排版。Assist／Filter／Suggestion 的文字侧为 16px、图标侧为 8px；Input 无前置内容时起始留白 12px，头像侧 4px，内容之间 8px。圆角不随选中或按压改变。
 
-交互区域占据实际布局空间，高度至少 48px。具有主操作与删除操作时，两者各自保留至少 48px 宽度，最小可见宽度 88px；尾端另有透明命中空间，使关闭图标到文字及可见边缘仍各为 8px。相邻 Chip 的交互区域不会相互覆盖，可见间距可能大于 8px。
+交互区域占据实际布局空间，高度至少 48px。具有主操作与删除操作时，两者各自保留至少 48px 宽度，最小可见宽度 88px；尾端另有透明命中空间，使关闭图标到文字及可见边缘仍各为 8px。相邻 Chip 的交互区域不会相互覆盖，可见间距可能大于 8px。静态纸片占 32px 布局高度。
 
-默认描边使用 outline-variant，Assist 文字使用 on-surface，其他类型使用 on-surface-variant；Filter／Input 选中使用 secondary-container 与 on-secondary-container。color 是 MDV 扩展：显式提供时用局部色系的主色、container 和 on-container，种子色沿用现有 HCT 计算及缓存，不改写全局主题。
+默认外观使用 outline-variant 描边，Assist 文字使用 on-surface，其他类型使用 on-surface-variant。默认外观的 Filter／Input 在选中时使用 secondary-container 与 on-secondary-container。显式提供 `color` 可替换局部颜色角色，种子色沿用现有 HCT 计算及缓存。
+
+`appearance="tonal"` 默认用 `primary`。容器使用 `*-container`，文字与图标使用对应的 `on-*-container`，随浅色、深色和动态主题变化。填色 Filter 和可选择的 Input 选中时改用主题强调色与对应的 `on-*`，Filter 仍显示勾选标记和 `aria-pressed`。禁用填色使用中性的 on-surface 派生容器与内容色。支持抬升的变体可同时设置 `elevated`，由它控制阴影。
 
 hover 状态层为 8%，focus／pressed 为 10%。抬升款常态为 elevation 1（1dp），hover 为 elevation 2（3dp），focus／pressed 回到 elevation 1；普通已选中 Filter hover 时为 elevation 1。禁用内容按 on-surface 38%、适用的描边／容器按 12% 分别处理。支持键盘焦点环、涟漪、reduced-motion 和 forced-colors。
 
@@ -1313,15 +1327,15 @@ hover 状态层为 8%，focus／pressed 为 10%。抬升款常态为 elevation 1
 
 默认 selection=none 只负责排列与焦点，子项的 selected 各自管理。single／multiple 接管可选择 Filter 的状态，子项须提供唯一 value，不另外绑定子项 selected。Input、Assist、Suggestion 与 selectable=false 的动作不由组模型管理。字符串与数字严格区分；单选允许再次点击取消，取消后为 null；多选每次发出新数组，不修改原数组。不在挂载时补发模型更新。
 
-组使用 toolbar 与原生 button／a 语义，可选择动作使用 aria-pressed。使用 label、label 插槽、aria-label 或 aria-labelledby 提供组名称。Tab 进入组内唯一入口，初始优先已选中项；左右方向键按 DOM 顺序经过主操作及删除操作，跳过禁用项，RTL 反向；Home／End 到首尾。导航只移动焦点，Space／Enter 才激活。独立使用 Chip 时，两个操作分别进入原生 Tab 顺序。
+组使用 toolbar 与原生 button／a 语义，可选择动作使用 aria-pressed。使用 label、label 插槽、aria-label 或 aria-labelledby 提供组名称。Tab 进入组内唯一入口，初始优先已选中项；左右方向键按 DOM 顺序经过主操作及删除操作，跳过静态项和禁用项，RTL 反向；Home／End 到首尾。只有静态纸片的组也跳过 Tab。导航只移动焦点，Space／Enter 才激活。独立使用 Chip 时，两个操作分别进入原生 Tab 顺序。
 
 删除当前聚焦项后，等父级实际移除节点，再聚焦下一个可用项，末尾则回到前一个；全部移除后聚焦组容器。使用稳定且唯一的 Vue key。若业务处理器已将焦点转移到其他控件，组尊重该落点。单行滚动模式下，键盘导航会让目标滚入视野。
 
-MdvChip 的 class／style／dir／lang／hidden 属于外层，id／ARIA／data-* 和原生事件属于主体；删除动作通过 remove／removeLabel 管理。MdvChipSet 的原生属性和监听属于组容器。两者公开 `focus(options?)` 与 `blur()`；blur 只影响自身拥有的焦点。
+MdvChip 的 class／style／dir／lang／hidden 属于外层，id／ARIA／data-* 属于主体。原生事件透传到交互主体；删除动作通过 remove／removeLabel 管理。MdvChipSet 的原生属性和监听属于组容器。两者公开 `focus(options?)` 与 `blur()`；`focus()` 对静态纸片无效，`blur()` 只影响自身拥有的焦点。
 
 Chip 不生成隐式表单字段，组模型由业务提交；本轮没有 required、原生字段校验、表单 reset 或自动标签输入 API。菜单、标签编辑器和拖拽排序可在后续复合组件中组合。服务端使用稳定 ID 与一个初始入口；hydration 后整理组入口，并保留已经落在组内的用户焦点。
 
-公共类型：`MdvChipVariant`、`MdvChipColor`、`MdvChipValue`、`MdvChipSetSelection`、`MdvChipSetModelValue`。
+公共类型：`MdvChipVariant`、`MdvChipShape`、`MdvChipAppearance`、`MdvChipColor`、`MdvChipValue`、`MdvChipSetSelection`、`MdvChipSetModelValue`。
 
 ## MdvChipButton
 
@@ -1336,7 +1350,14 @@ import { MdvChipButton } from '@mdv-ui/mdv'
   <MdvChipButton size="compact" href="/recover-password">
     找回密码
   </MdvChipButton>
-  <MdvChipButton size="24px" label-size="12px" padding-inline="8px" :border="false">
+  <MdvChipButton
+    size="24px"
+    label-size="12px"
+    padding-inline="8px"
+    shape="round"
+    appearance="tonal"
+    :border="false"
+  >
     紧凑操作
   </MdvChipButton>
 </template>
@@ -1348,8 +1369,10 @@ import { MdvChipButton } from '@mdv-ui/mdv'
 | `labelSize` | `MdvChipButtonLength` | 跟随 `size` 预设；自定义 `size` 时使用 Standard 字级 | 设置标签字号，支持 CSS 长度或按 px 处理的数字值 |
 | `paddingInline` | `MdvChipButtonLength` | 跟随 `size` 预设；自定义 `size` 时使用 16px | 设置逻辑方向的左右内边距，支持 CSS 长度或按 px 处理的数字值 |
 | `label` | `string` | `''` | 默认插槽未提供时显示的文字 |
+| `shape` | `MdvChipButtonShape` | `'square'` | `square` 使用小圆角，`round` 使用两端全圆的药丸形 |
+| `appearance` | `MdvChipButtonAppearance` | `'default'` | `default` 使用 Assist 风格，`tonal` 使用主题容器色 |
 | `border` | `boolean` | `true` | 控制可见描边。设为 `false` 时仍保留键盘焦点环 |
-| `color` | `MdvChipButtonColor` | 未设置 | 主题语义色或 `#RGB`／`#RRGGBB` 种子色；省略时保持 Assist 的默认颜色角色 |
+| `color` | `MdvChipButtonColor` | 未设置 | 主题语义色或 `#RGB`／`#RRGGBB` 种子色。省略时，填色用 `primary`，默认外观沿用 Assist 颜色角色 |
 | `disabled` | `boolean` | `false` | 禁用按钮或链接；禁用链接会移除 `href` 并阻止激活 |
 | `href` | `string` | 未设置 | 提供时渲染原生链接，包括空字符串；`target`、`rel`、`download` 等原生属性会透传 |
 
@@ -1362,7 +1385,9 @@ import { MdvChipButton } from '@mdv-ui/mdv'
 
 Standard 的可见表面高 32px，使用 Label Large 字级、16px 水平内边距、18px 图标和 8px 图文间距。Compact 的可见表面高 28px，使用 Label Medium 字级、10px 水平内边距、14px 图标和 4px 图文间距。两档在布局中均占 48px 高。`size="24px"` 或 `:size="24"` 可将可见表面精确设为 24px；`labelSize` 和 `paddingInline` 可分别自定义字号和左右内边距。组件支持浅色、深色和局部主题、RTL、键盘焦点、强制颜色与减少动态效果，并公开 `focus(options?)` 和 `blur()`。
 
-公共类型：`MdvChipButtonColor`、`MdvChipButtonLength`、`MdvChipButtonSize`。Compact 是面向紧凑布局的 MDV 扩展，标准外观遵循 [Material 3 Chip 规格](https://m3.material.io/components/chips/specs)中的 Assist 方向。
+`appearance="tonal"` 使用 `*-container` 背景及配对的 `on-*-container` 文字和图标，禁用时使用中性色。`border` 独立控制描边。纯展示标签使用 `MdvChip variant="static"`。
+
+公共类型：`MdvChipButtonShape`、`MdvChipButtonAppearance`、`MdvChipButtonColor`、`MdvChipButtonLength`、`MdvChipButtonSize`。Compact 是面向紧凑布局的 Material Design Vue 扩展，标准外观遵循 [Material 3 Chip 规格](https://m3.material.io/components/chips/specs)中的 Assist 方向。
 
 ## MdvSegmentedButton
 

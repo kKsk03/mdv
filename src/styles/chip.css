@@ -1,5 +1,6 @@
 .mdv-chip {
   --mdv-chip-color: var(--mdv-sys-color-primary);
+  --mdv-chip-on-color: var(--mdv-sys-color-on-primary);
   --mdv-chip-container-color: var(--mdv-sys-color-secondary-container);
   --mdv-chip-on-container-color: var(--mdv-sys-color-on-secondary-container);
   --mdv-chip-foreground: var(--mdv-sys-color-on-surface-variant);
@@ -48,6 +49,43 @@
   --mdv-chip-start: 8px;
 }
 
+.mdv-chip--filter {
+  --mdv-chip-selection-duration: var(--mdv-sys-motion-duration-medium-3);
+  --mdv-chip-selection-easing: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .mdv-chip--filter {
+    /* m3ui-vue Expressive FastSpatial 采样：阻尼比 0.6、刚度 800。来源见第三方说明。 */
+    --mdv-chip-selection-easing: linear(
+      0,
+      0.099 5%,
+      0.317 10%,
+      0.561 15%,
+      0.775 20%,
+      0.934 25%,
+      1.034 30%,
+      1.083 35%,
+      1.095 40%,
+      1.072 48%,
+      1.032 57%,
+      1.001 67%,
+      0.991 80%,
+      0.994 90%,
+      1
+    );
+  }
+}
+
+.mdv-chip--sliding-check {
+  --mdv-chip-start: 8px;
+  --mdv-chip-check-width: 8px;
+}
+
+.mdv-chip--sliding-check:where(.mdv-chip--selected) {
+  --mdv-chip-check-width: 26px;
+}
+
 .mdv-chip--avatar {
   --mdv-chip-start: 4px;
 }
@@ -73,11 +111,27 @@
   --mdv-chip-outline: transparent;
 }
 
+.mdv-chip--tonal {
+  --mdv-chip-container-color: var(--mdv-sys-color-primary-container);
+  --mdv-chip-on-container-color: var(--mdv-sys-color-on-primary-container);
+  --mdv-chip-background: var(--mdv-chip-container-color);
+  --mdv-chip-foreground: var(--mdv-chip-on-container-color);
+  --mdv-chip-leading-color: var(--mdv-chip-on-container-color);
+  --mdv-chip-outline: transparent;
+  --mdv-chip-focus-outline: var(--mdv-chip-color);
+}
+
 .mdv-chip--selected {
   --mdv-chip-background: var(--mdv-chip-container-color);
   --mdv-chip-foreground: var(--mdv-chip-on-container-color);
   --mdv-chip-leading-color: var(--mdv-chip-on-container-color);
   --mdv-chip-outline: transparent;
+}
+
+.mdv-chip--selected:where(.mdv-chip--tonal) {
+  --mdv-chip-background: var(--mdv-chip-color);
+  --mdv-chip-foreground: var(--mdv-chip-on-color);
+  --mdv-chip-leading-color: var(--mdv-chip-on-color);
 }
 
 .mdv-chip--two-actions {
@@ -104,6 +158,24 @@
   transition:
     background-color var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard),
     box-shadow var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-chip--round .mdv-chip__surface {
+  border-radius: var(--mdv-sys-shape-corner-full);
+}
+
+.mdv-chip--static {
+  height: 32px;
+  min-width: 0;
+}
+
+.mdv-chip--static .mdv-chip__surface {
+  inset-block: 0;
+}
+
+.mdv-chip--static .mdv-chip__primary {
+  height: 32px;
+  cursor: default;
 }
 
 /* 描边独立绘制，让状态层与涟漪覆盖容器全幅，避免透明边框形成浅色外圈。 */
@@ -179,7 +251,7 @@
 }
 
 @media (hover: hover) {
-  .mdv-chip:not(.mdv-chip--disabled):not(:has(.mdv-chip__primary:disabled)):has(
+  .mdv-chip:not(.mdv-chip--disabled, .mdv-chip--static):not(:has(.mdv-chip__primary:disabled)):has(
       .mdv-chip__primary:hover
     )
     .mdv-chip__surface::before,
@@ -218,7 +290,7 @@
   outline-offset: 0;
 }
 
-.mdv-chip:not(.mdv-chip--disabled):not(:has(.mdv-chip__primary:disabled)):has(
+.mdv-chip:not(.mdv-chip--disabled, .mdv-chip--static):not(:has(.mdv-chip__primary:disabled)):has(
     .mdv-chip__primary:focus-visible,
     .mdv-chip__primary:active
   )
@@ -263,8 +335,14 @@
   transition: width var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard);
 }
 
-.mdv-chip--has-leading .mdv-chip__leading-track {
+:where(.mdv-chip--has-leading) .mdv-chip__leading-track {
   width: 26px;
+}
+
+:where(.mdv-chip--sliding-check) .mdv-chip__leading-track {
+  /* 保留 8px 的收起宽度，让取消选中时也能越过终点再回弹。 */
+  width: var(--mdv-chip-check-width);
+  transition: width var(--mdv-chip-selection-duration) var(--mdv-chip-selection-easing);
 }
 
 .mdv-chip__leading-clip {
@@ -305,7 +383,8 @@
   grid-area: 1 / 1;
   transition:
     opacity var(--mdv-sys-motion-duration-short-3) var(--mdv-sys-motion-easing-standard),
-    transform var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard);
+    transform var(--mdv-chip-selection-duration, var(--mdv-sys-motion-duration-short-4))
+      var(--mdv-chip-selection-easing, var(--mdv-sys-motion-easing-standard));
 }
 
 .mdv-chip__check,
@@ -372,7 +451,8 @@
 
 .mdv-chip:where(.mdv-chip--disabled, :has(.mdv-chip__primary:disabled)):is(
     .mdv-chip--selected,
-    .mdv-chip--elevated
+    .mdv-chip--elevated,
+    .mdv-chip--tonal
   ) {
   --mdv-chip-background: color-mix(in srgb, var(--mdv-sys-color-on-surface) 12%, transparent);
   --mdv-chip-outline: transparent;

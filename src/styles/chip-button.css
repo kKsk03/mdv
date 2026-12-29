@@ -1,5 +1,8 @@
 .mdv-chip-button {
   --mdv-chip-button-color: var(--mdv-sys-color-primary);
+  --mdv-chip-button-container-color: var(--mdv-sys-color-primary-container);
+  --mdv-chip-button-on-container-color: var(--mdv-sys-color-on-primary-container);
+  --mdv-chip-button-background: transparent;
   --mdv-chip-button-foreground: var(--mdv-sys-color-on-surface);
   --mdv-chip-button-leading-color: var(--mdv-chip-button-color);
   --mdv-chip-button-outline: var(--mdv-sys-color-outline-variant);
@@ -61,6 +64,14 @@
   --mdv-chip-button-focus-outline: var(--mdv-chip-button-color);
 }
 
+.mdv-chip-button--tonal {
+  --mdv-chip-button-background: var(--mdv-chip-button-container-color);
+  --mdv-chip-button-foreground: var(--mdv-chip-button-on-container-color);
+  --mdv-chip-button-leading-color: var(--mdv-chip-button-on-container-color);
+  --mdv-chip-button-outline: var(--mdv-sys-color-outline-variant);
+  --mdv-chip-button-focus-outline: var(--mdv-chip-button-color);
+}
+
 .mdv-chip-button__surface {
   position: absolute;
   z-index: 0;
@@ -70,8 +81,13 @@
   overflow: hidden;
   box-sizing: border-box;
   border-radius: var(--mdv-sys-shape-corner-small);
+  background-color: var(--mdv-chip-button-background);
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+.mdv-chip-button--round .mdv-chip-button__surface {
+  border-radius: var(--mdv-sys-shape-corner-full);
 }
 
 .mdv-chip-button__surface::before,
@@ -189,6 +205,14 @@
   --mdv-chip-button-outline: color-mix(in srgb, var(--mdv-sys-color-on-surface) 12%, transparent);
 
   cursor: not-allowed;
+}
+
+.mdv-chip-button--tonal:is(:disabled, .mdv-chip-button--disabled) {
+  --mdv-chip-button-background: color-mix(
+    in srgb,
+    var(--mdv-sys-color-on-surface) 12%,
+    transparent
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

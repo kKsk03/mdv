@@ -39,6 +39,7 @@ const slots = defineSlots<{
 
 const attrs = useAttrs()
 const root = useTemplateRef<HTMLDivElement>('root')
+const items = useTemplateRef<HTMLDivElement>('items')
 const labelId = `mdv-chip-set-label-${useId()}`
 const activeId = ref<string | null>(null)
 const activePart = ref<ChipActionPart>('primary')
@@ -47,6 +48,7 @@ let pendingModel: MdvChipSetModelValue | undefined
 let modelRevision = 0
 let disposed = false
 let active = true
+let fieldsetObserver: MutationObserver | undefined
 
 function rootAttrs() {
   const result = { ...attrs }
@@ -110,7 +112,33 @@ function syncTabIndices(preferSelected = false) {
       action.element.tabIndex = action.element === target?.element ? 0 : -1
     }
   }
-  root.value.tabIndex = actions.length || props.disabled || chips.length ? -1 : 0
+  const hasStaticChip = !chips.length && items.value?.querySelector('.mdv-chip--static')
+  root.value.tabIndex = props.disabled || chips.length || hasStaticChip ? -1 : 0
+}
+
+function observeFieldsets() {
+  const element = root.value
+  const Observer = element?.ownerDocument.defaultView?.MutationObserver
+  if (!element || !Observer || fieldsetObserver) return
+
+  // 原生 fieldset 的禁用状态不会触发 ChipSet 更新，重新计算时以 :disabled 为准。
+  for (
+    let fieldset = element.closest('fieldset');
+    fieldset;
+    fieldset = fieldset.parentElement?.closest('fieldset') ?? null
+  ) {
+    fieldsetObserver ??= new Observer(() => syncTabIndices())
+    fieldsetObserver.observe(fieldset, {
+      attributes: true,
+      attributeFilter: ['disabled'],
+      childList: true,
+    })
+  }
+}
+
+function disconnectFieldsets() {
+  fieldsetObserver?.disconnect()
+  fieldsetObserver = undefined
 }
 
 function register(chip: ChipRegistration) {
@@ -220,17 +248,23 @@ provide(mdvChipSetKey, {
 watch([model, () => props.disabled, () => props.selection], () => syncTabIndices(), {
   flush: 'post',
 })
-onMounted(() => syncTabIndices(true))
+onMounted(() => {
+  syncTabIndices(true)
+  observeFieldsets()
+})
 onUpdated(() => syncTabIndices())
 onActivated(() => {
   active = true
   syncTabIndices()
+  observeFieldsets()
 })
 onDeactivated(() => {
   active = false
+  disconnectFieldsets()
 })
 onBeforeUnmount(() => {
   disposed = true
+  disconnectFieldsets()
   pendingModel = undefined
   chips = []
 })
@@ -265,6 +299,6 @@ defineExpose({
     <span v-if="props.label || $slots.label" :id="labelId" class="mdv-chip-set__label">
       <slot name="label">{{ props.label }}</slot>
     </span>
-    <div class="mdv-chip-set__items"><slot /></div>
+    <div ref="items" class="mdv-chip-set__items"><slot /></div>
   </div>
 </template>

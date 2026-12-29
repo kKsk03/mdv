@@ -1,6 +1,10 @@
 import type { MdvButtonColor } from './button.types'
 
-export type MdvChipVariant = 'assist' | 'filter' | 'input' | 'suggestion'
+export type MdvChipVariant = 'assist' | 'filter' | 'input' | 'suggestion' | 'static'
+
+export type MdvChipShape = 'square' | 'round'
+
+export type MdvChipAppearance = 'default' | 'tonal'
 
 export type MdvChipColor = MdvButtonColor
 
