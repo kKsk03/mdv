@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.10
+
+### Patch Changes
+
+- e3b1760: Add MdvChoice and MdvChoiceGroup with filled, tonal, and outlined variants, configurable colors, and adjustable spacing. Remove link support from MdvButton.
+
 ## 0.2.9
 
 ### Patch Changes
