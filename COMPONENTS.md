@@ -16,6 +16,7 @@
 - [MdvSelect 与 MdvAutocomplete 选择控件](#mdvselect-与-mdvautocomplete)
 - [MdvCheckbox 复选框](#mdvcheckbox)
 - [MdvRadio 单选框](#mdvradio)
+- [MdvChoiceGroup 与 MdvChoice 分类选择](#mdvchoicegroup-与-mdvchoice)
 - [MdvSwitch 开关](#mdvswitch)
 - [MdvSlider 滑块](#mdvslider)
 - [MdvChip 纸片与 MdvChipSet](#mdvchip)
@@ -973,6 +974,82 @@ FormData 只包含有 name、选中且未禁用的控件，值取自 value；数
 | `setCustomValidity(message: string)` | 设置原生自定义错误；空字符串解除 |
 
 公共类型：`MdvCheckboxValue`、`MdvCheckboxModelValue`、`MdvCheckboxColor`，均可从 mdv 主入口导入。已提供行为、SSR 与 hydration 测试及独立开发预览；当前约定范围已完成本地检查与开发预览验收。新版本包消费另行验证。
+
+## MdvChoiceGroup 与 MdvChoice
+
+`MdvChoiceGroup` 与 `MdvChoice` 提供单选分类入口。组件通过 `v-model` 暴露当前选项值；选择后要筛选已有数据、请求对应分类、切换路由或执行其他逻辑，由使用方处理。`shape` 控制小圆角或药丸形，`variant` 控制填色方案，两者可组合。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { MdvChoice, MdvChoiceGroup } from '@mdv-ui/mdv'
+
+const category = ref<string | number | null>('all')
+</script>
+
+<template>
+  <MdvChoiceGroup v-model="category" label="公告分类" name="category">
+    <MdvChoice value="all" label="全部" />
+    <MdvChoice value="updates" label="产品更新" />
+    <MdvChoice value="events" label="活动" />
+  </MdvChoiceGroup>
+</template>
+```
+
+### MdvChoiceGroup 属性
+
+| Prop／模型              | 类型／说明                         | 默认值     |
+| ----------------------- | ---------------------------------- | ---------- |
+| `modelValue`／`v-model` | `string \| number \| null`          | `null`     |
+| `name`                  | 组内原生 radio 的表单名称          | 未设置     |
+| `label`                 | 原生 `legend` 的组标签             | `''`       |
+| `disabled`              | 禁用整组                           | `false`    |
+| `required`              | 原生校验要求至少选中一项           | `false`    |
+| `shape`                 | `square` 小圆角，`round` 药丸形                  | `square`   |
+| `variant`               | `filled`、`tonal` 或 `outlined`                 | `filled`   |
+| `color`                 | 强调色及对应前景色，可选主题色、语义色或种子色 | `primary`  |
+| `spacing`               | 间距预设、像素数值或 CSS 长度                   | `standard` |
+
+`spacing="compact"`、`"standard"`、`"comfortable"` 分别设置为 8px、横向 20px／换行 12px、横向 28px／换行 20px。数字按像素解释，自定义字符串可使用 CSS 长度，例如 `"0.5rem"` 或 `"var(--filter-gap)"`。自定义单值同时用于横向和换行间距。
+
+没有可见组标签时，可以在 `MdvChoiceGroup` 上提供 `aria-label` 或 `aria-labelledby`。`name` 未设置时不会生成隐式表单字段；设置后，FormData 只包含当前选中且未禁用项的值。
+
+### MdvChoice 属性
+
+| Prop       | 类型／说明                       | 默认值 |
+| ---------- | -------------------------------- | ------ |
+| `value`    | 当前选项值；数字与字符串严格区分 | 必填   |
+| `label`    | 可点击的选项文字                 | `''`   |
+| `disabled` | 禁用当前选项                     | `false`|
+
+默认插槽可替代 `label` 显示自定义标签内容。`id`、ARIA、`data-*` 和原生事件透传到实际 `input[type="radio"]`；`class`／`style` 属于选项外层。
+
+### 交互与状态
+
+- `Tab` 进入当前选中项；未选择时进入第一个可用项。
+- 方向键在可用选项间循环并提交选择，跳过禁用项；`Home`／`End` 选择第一项／最后一项，`Space` 选择当前焦点项。
+- `required` 和 `form.reset()` 使用原生表单校验与重置；重置会同步恢复组件创建时的初始模型值。
+- 组件只提供所选值和选择外观。分类数据的加载、筛选与展示行为由调用方实现。
+
+`filled` 是默认变体，选中项使用 `color` 与 `on-color`，未选项使用 on-surface-variant 色。`tonal` 的选中项使用对应的 `*-container` 与 `on-*-container` 颜色。`outlined` 使用透明底，选中项使用 `color` 文字和描边，未选项使用中性描边。禁用项使用禁用状态颜色。支持 `primary`、`secondary`、`tertiary`、`success`、`warning`、`error`、`info` 和 `#RGB`／`#RRGGBB` 自定义种子色；自定义种子色会按当前浅色／深色主题生成配对颜色。
+
+```vue
+<MdvChoiceGroup
+  v-model="category"
+  shape="round"
+  variant="tonal"
+  color="tertiary"
+  label="公告分类"
+>
+  <MdvChoice value="all" label="全部" />
+  <MdvChoice value="updates" label="产品更新" />
+  <MdvChoice value="events" label="活动" />
+</MdvChoiceGroup>
+```
+
+三种变体支持浅色／深色主题、RTL、reduced-motion 与 forced-colors。已提供单选、键盘、禁用、表单、间距、变体和属性转发测试，以及独立 Playground 页面。
+
+公共类型：`MdvChoiceValue`、`MdvChoiceModelValue`、`MdvChoiceShape`、`MdvChoiceVariant`、`MdvChoiceColor`、`MdvChoiceSpacingPreset`、`MdvChoiceSpacing`，均可从 mdv 主入口导入。
 
 ## MdvRadio
 

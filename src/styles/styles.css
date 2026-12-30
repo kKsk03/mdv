@@ -36,6 +36,7 @@
 @import './date-picker.css';
 @import './time-picker.css';
 @import './carousel.css';
+@import './choice.css';
 
 /* Keep these typed paint aliases out of transition-property. They resolve each frame's
    colors without the animation flag rejected by visited links in Chromium #569257985. */

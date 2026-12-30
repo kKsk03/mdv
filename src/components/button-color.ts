@@ -26,6 +26,25 @@ const radioStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>
 const switchStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
 const chipStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
 const chipButtonStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
+const choiceStyles = new WeakMap<Readonly<CSSProperties>, Readonly<CSSProperties>>()
+
+/** Choice 变体的主题色与容器色角色，复用现有预设及种子色配对。 */
+export function resolveChoiceColor(color: unknown): Readonly<CSSProperties> | undefined {
+  const colors = resolveButtonColor(color)
+  if (!colors) return undefined
+
+  const cached = choiceStyles.get(colors)
+  if (cached) return cached
+
+  const style = Object.freeze({
+    '--mdv-choice-color': colors['--mdv-button-color'],
+    '--mdv-choice-on-color': colors['--mdv-button-on-color'],
+    '--mdv-choice-container-color': colors['--mdv-button-container-color'],
+    '--mdv-choice-on-container-color': colors['--mdv-button-on-container-color'],
+  })
+  choiceStyles.set(colors, style)
+  return style
+}
 
 /** Chip 的局部色系；省略 color 时由组件保留官方的中性及 secondary 角色。 */
 export function resolveChipColor(color: unknown): Readonly<CSSProperties> | undefined {

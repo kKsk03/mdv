@@ -7,6 +7,8 @@ export { default as MdvAutocomplete } from './components/MdvAutocomplete.vue'
 export { default as MdvCheckbox } from './components/MdvCheckbox.vue'
 export { default as MdvRadio } from './components/MdvRadio.vue'
 export { default as MdvRadioGroup } from './components/MdvRadioGroup.vue'
+export { default as MdvChoice } from './components/MdvChoice.vue'
+export { default as MdvChoiceGroup } from './components/MdvChoiceGroup.vue'
 export { default as MdvSwitch } from './components/MdvSwitch.vue'
 export { default as MdvSlider } from './components/MdvSlider.vue'
 export { default as MdvChip } from './components/MdvChip.vue'
@@ -302,6 +304,15 @@ export type {
   MdvRadioOrientation,
   MdvRadioValue,
 } from './components/radio.types'
+export type {
+  MdvChoiceColor,
+  MdvChoiceModelValue,
+  MdvChoiceShape,
+  MdvChoiceSpacing,
+  MdvChoiceSpacingPreset,
+  MdvChoiceVariant,
+  MdvChoiceValue,
+} from './components/choice.types'
 export type { MdvSwitchColor, MdvSwitchLabelPosition } from './components/switch.types'
 export type {
   MdvCheckboxColor,

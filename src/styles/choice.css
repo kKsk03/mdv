@@ -1,0 +1,213 @@
+.mdv-choice-group {
+  --mdv-choice-color: var(--mdv-sys-color-primary);
+  --mdv-choice-on-color: var(--mdv-sys-color-on-primary);
+  --mdv-choice-container-color: var(--mdv-sys-color-primary-container);
+  --mdv-choice-on-container-color: var(--mdv-sys-color-on-primary-container);
+
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.mdv-choice-group__label {
+  margin-block-end: 8px;
+  color: var(--mdv-sys-color-on-surface-variant);
+  font-family: var(--mdv-sys-typescale-font-family);
+  font-size: var(--mdv-sys-typescale-label-medium-size);
+  font-weight: var(--mdv-sys-typescale-label-medium-weight);
+  line-height: var(--mdv-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--mdv-sys-typescale-label-medium-tracking);
+}
+
+.mdv-choice-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mdv-choice {
+  --mdv-choice-background: transparent;
+  --mdv-choice-outline: transparent;
+
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  min-height: 48px;
+  max-width: 100%;
+  align-items: center;
+  border-radius: var(--mdv-sys-shape-corner-extra-small);
+  padding-inline: 12px;
+  color: var(--mdv-sys-color-on-surface-variant);
+  font-family: var(--mdv-sys-typescale-font-family);
+  font-size: var(--mdv-sys-typescale-label-large-size);
+  font-weight: var(--mdv-sys-typescale-label-large-weight);
+  line-height: var(--mdv-sys-typescale-label-large-line-height);
+  letter-spacing: var(--mdv-sys-typescale-label-large-tracking);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--mdv-sys-motion-duration-short-2) var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-choice::before,
+.mdv-choice::after {
+  position: absolute;
+  z-index: 0;
+  inset-block: 8px;
+  inset-inline: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+}
+
+.mdv-choice::before {
+  box-sizing: border-box;
+  border: 1px solid var(--mdv-choice-outline);
+  background-color: var(--mdv-choice-background);
+  transition:
+    background-color var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard),
+    border-color var(--mdv-sys-motion-duration-short-4) var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-choice::after {
+  background-color: currentColor;
+  opacity: 0;
+  transition: opacity var(--mdv-sys-motion-duration-short-2) var(--mdv-sys-motion-easing-standard);
+}
+
+.mdv-choice__label {
+  position: relative;
+  z-index: 1;
+}
+
+.mdv-choice-group--round .mdv-choice {
+  border-radius: var(--mdv-sys-shape-corner-full);
+}
+
+.mdv-choice-group--filled .mdv-choice--selected {
+  --mdv-choice-background: var(--mdv-choice-color);
+
+  color: var(--mdv-choice-on-color);
+}
+
+.mdv-choice-group--tonal .mdv-choice--selected {
+  --mdv-choice-background: var(--mdv-choice-container-color);
+
+  color: var(--mdv-choice-on-container-color);
+}
+
+.mdv-choice-group--outlined .mdv-choice {
+  --mdv-choice-outline: var(--mdv-sys-color-outline-variant);
+}
+
+.mdv-choice-group--outlined .mdv-choice--selected {
+  --mdv-choice-outline: var(--mdv-choice-color);
+}
+
+.mdv-choice--selected {
+  color: var(--mdv-choice-color);
+  font-weight: var(--mdv-sys-typescale-label-large-weight);
+}
+
+.mdv-choice__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mdv-choice:has(.mdv-choice__input:focus-visible)::before {
+  outline: 2px solid var(--mdv-choice-color);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .mdv-choice:not(:has(.mdv-choice__input:disabled)):hover::after {
+    opacity: 0.08;
+  }
+}
+
+.mdv-choice:not(:has(.mdv-choice__input:disabled)):active::after {
+  opacity: 0.1;
+}
+
+.mdv-choice:has(.mdv-choice__input:disabled) {
+  color: color-mix(in srgb, var(--mdv-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.mdv-choice-group--disabled .mdv-choice {
+  color: color-mix(in srgb, var(--mdv-sys-color-on-surface) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.mdv-choice-group--filled .mdv-choice--selected:has(.mdv-choice__input:disabled),
+.mdv-choice-group--filled.mdv-choice-group--disabled .mdv-choice--selected,
+.mdv-choice-group--tonal .mdv-choice--selected:has(.mdv-choice__input:disabled),
+.mdv-choice-group--tonal.mdv-choice-group--disabled .mdv-choice--selected {
+  --mdv-choice-background: color-mix(in srgb, var(--mdv-sys-color-on-surface) 10%, transparent);
+}
+
+.mdv-choice-group--outlined .mdv-choice:has(.mdv-choice__input:disabled),
+.mdv-choice-group--outlined.mdv-choice-group--disabled .mdv-choice {
+  --mdv-choice-outline: color-mix(in srgb, var(--mdv-sys-color-on-surface) 38%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdv-choice,
+  .mdv-choice::before,
+  .mdv-choice::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .mdv-choice--selected {
+    color: Highlight;
+  }
+
+  .mdv-choice-group--filled .mdv-choice--selected,
+  .mdv-choice-group--tonal .mdv-choice--selected {
+    --mdv-choice-background: Highlight;
+
+    color: HighlightText;
+  }
+
+  .mdv-choice-group--filled .mdv-choice--selected::before,
+  .mdv-choice-group--tonal .mdv-choice--selected::before {
+    forced-color-adjust: none;
+  }
+
+  .mdv-choice-group--outlined .mdv-choice {
+    --mdv-choice-outline: ButtonText;
+  }
+
+  .mdv-choice-group--outlined .mdv-choice--selected {
+    --mdv-choice-outline: Highlight;
+  }
+
+  .mdv-choice:has(.mdv-choice__input:focus-visible)::before {
+    outline-color: Highlight;
+  }
+
+  .mdv-choice:has(.mdv-choice__input:disabled),
+  .mdv-choice-group--disabled .mdv-choice {
+    color: GrayText;
+  }
+
+  .mdv-choice-group--filled .mdv-choice--selected:has(.mdv-choice__input:disabled),
+  .mdv-choice-group--filled.mdv-choice-group--disabled .mdv-choice--selected,
+  .mdv-choice-group--tonal .mdv-choice--selected:has(.mdv-choice__input:disabled),
+  .mdv-choice-group--tonal.mdv-choice-group--disabled .mdv-choice--selected {
+    --mdv-choice-background: Canvas;
+
+    color: GrayText;
+  }
+
+  .mdv-choice-group--outlined .mdv-choice:has(.mdv-choice__input:disabled),
+  .mdv-choice-group--outlined.mdv-choice-group--disabled .mdv-choice {
+    --mdv-choice-outline: GrayText;
+  }
+}

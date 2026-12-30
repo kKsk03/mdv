@@ -6,6 +6,7 @@ import type { CSSProperties } from 'vue'
 import {
   resolveButtonColor,
   resolveCheckboxColor,
+  resolveChoiceColor,
   resolveIconButtonColor,
 } from '../components/button-color'
 import { createMdvColorScheme } from '../dynamic-color'
@@ -49,6 +50,32 @@ function contrastRatios(style: Readonly<CSSProperties>): number[] {
 }
 
 describe('button color resolution', () => {
+  it.each(['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'])(
+    'maps the %s palette to Choice variables without leaking button variables',
+    (color) => {
+      const button = resolveButtonColor(color)
+      const choice = resolveChoiceColor(color)
+
+      expect(choice).toBeDefined()
+      expect(Object.isFrozen(choice)).toBe(true)
+      expect(resolveChoiceColor(color)).toBe(choice)
+      for (const role of ['color', 'on-color', 'container-color', 'on-container-color']) {
+        expect(choice?.[`--mdv-choice-${role}`]).toBe(button?.[`--mdv-button-${role}`])
+      }
+      expect(choice?.['--mdv-button-color']).toBeUndefined()
+    },
+  )
+
+  it('maps custom Choice seed colors and rejects unsupported values', () => {
+    const button = resolveButtonColor('#006E2C')
+    const choice = resolveChoiceColor('#006E2C')
+
+    for (const role of ['color', 'on-color', 'container-color', 'on-container-color']) {
+      expect(choice?.[`--mdv-choice-${role}`]).toBe(button?.[`--mdv-button-${role}`])
+    }
+    expect(resolveChoiceColor('#invalid')).toBeUndefined()
+  })
+
   it.each(['success', '#06C'])(
     'shares the %s seed and theme roles with Checkbox without leaking button variables',
     (color) => {

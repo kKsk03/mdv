@@ -8,6 +8,7 @@ import TextFieldPlayground from './TextFieldPlayground.vue'
 import SelectPlayground from './SelectPlayground.vue'
 import CheckboxPlayground from './CheckboxPlayground.vue'
 import RadioPlayground from './RadioPlayground.vue'
+import ChoicePlayground from './ChoicePlayground.vue'
 import SwitchPlayground from './SwitchPlayground.vue'
 import SliderPlayground from './SliderPlayground.vue'
 import ChipPlayground from './ChipPlayground.vue'
@@ -87,6 +88,12 @@ const pages = [
     label: 'Radio 单选框',
     description: '对照单选互斥、键盘导航、配色、标签和原生表单行为。',
     component: RadioPlayground,
+  },
+  {
+    id: 'choice',
+    label: 'Choice 分类选择',
+    description: '检查圆角与填色组合、间距预设、主题、键盘操作和禁用状态。',
+    component: ChoicePlayground,
   },
   {
     id: 'switch',

@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-29. Published baseline: **@mdv-ui/mdv 0.1.10**.
+Updated: 2026-12-30. Published baseline: **@mdv-ui/mdv 0.2.9**.
 
 Material Design Vue has completed its initial component and delivery milestones. The next stage is adoption in a business application, using the published package and prioritizing fixes from reproducible integration feedback. New components and public capabilities still require an agreed scope; deferred candidates have no assigned release or deadline.
 
@@ -10,10 +10,10 @@ Material Design Vue has completed its initial component and delivery milestones.
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Single-package foundation        | Complete: Vue 3, TypeScript, Tailwind CSS v4, playground, library builds, declarations, and package consumption.                                                                                                                      |
 | Design system                    | Accepted scope complete: light/dark/system and local themes, semantic tokens, typography, shapes, motion, local fonts, icons, and seed-based dynamic color.                                                                           |
-| Component coverage               | The 0.1.10 package exports 67 public Vue components. The working tree adds `MdvChipButton` as a standalone compact Assist-style action, bringing the planned source inventory to 68 pending validation and release. |
+| Component coverage               | The 0.2.9 package is the current published baseline. The working tree adds `MdvChoiceGroup` and `MdvChoice` for single-value category selection, with square/round shapes, filled (default), tonal, and outlined variants, primary/secondary/tertiary and semantic or custom seed colors, and compact, standard, comfortable, or custom spacing. All six local CI checks passed, including 1,085 unit tests. Browser review confirmed the three variants, light/dark color pairing, and disabled tonal styling. Whole-file Prettier still flags the existing Markdown formatting in `COMPONENTS.md` and `ROADMAP.md`. |
 | Initial integration and delivery | Form, navigation, and nested overlay compositions; a packed-library consumer; and a Button import size comparison were accepted. See [the initial release record](./CHANGELOG.md#010) for scope and limits.                           |
 | Versioned publishing             | 0.1.10 is public on [npm](https://www.npmjs.com/package/@mdv-ui/mdv) and has a [GitHub Release](https://github.com/kKsk03/mdv/releases/tag/v0.1.10). Changesets and staged npm approval remain in use.                                |
-| Formal documentation             | The published 0.1.10 baseline covers 67 components in 41 guides per locale. The docs working tree adds a 42nd `MdvChipButton` guide, pending a dependency that exports the new component and documentation validation. |
+| Formal documentation             | The documentation site has updated its dependency to 0.2.9. The new Choice guide remains pending a published package release that exports the components. |
 
 **Release verification:** [Material Design Vue CI](https://github.com/kKsk03/mdv/actions/runs/45210569243) passed type checking, unit tests, lint, formatting, library build, and declaration generation on the `v0.1.10` commit. [Finalize Release](https://github.com/kKsk03/mdv/actions/runs/45210994063) succeeded; the resulting Release contains the tagged changelog entry and version comparison. [Documentation CI](https://github.com/kKsk03/mdv-docs/actions/runs/45355948778) passed type checking, unit tests, and a production build with the published package. These checks do not establish browser, device, or assistive technology coverage for a business application.
 
@@ -124,6 +124,7 @@ Maps, charts, rich-text/code editors, diagrams, Gantt views, and PDF viewers rem
 - Preserve intentional scope boundaries: classic Segmented Button/Navigation Drawer, action-only ordinary Button, Modal/Fullscreen date ranges, and Carousel without autoplay or infinite looping. Select is single-choice; Autocomplete permits free text and delegates remote requests to the application. Discuss any expansion before changing these contracts.
 - Keep `MdvChipButton` as an independent action for compact spaces such as toolbar, dialog, and table-row actions. `size` accepts `standard`, `compact`, or a CSS length / numeric pixel value for the visible surface. `labelSize` and `paddingInline` allow independent label and inline-padding control. `border` defaults to `true` and can hide the outline while preserving the keyboard focus ring. The component preserves a 48px interaction target, supports native button/link behavior, and does not join ChipSet selection or removal. Its styles remain independent from `MdvChip`.
 - Keep Chip purpose, shape, and fill independent. Static Chips render text in a span and skip ChipSet navigation. Tonal fills use the selected theme or seed color and can be combined with elevation where the variant supports it.
+- `MdvChoiceGroup` / `MdvChoice` provide single selection, square or round shapes, `filled` (default), `tonal`, and `outlined` variants, `color` palettes for primary, secondary, tertiary, semantic, and custom seed colors, and preset or custom spacing. Category data behavior remains the consuming application's responsibility.
 
 ## Releases and maintenance
 
