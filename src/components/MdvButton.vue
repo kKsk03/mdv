@@ -26,10 +26,8 @@ const props = withDefaults(
     color?: MdvButtonColor
     size?: MdvButtonSize
     shape?: MdvButtonShape
-    /** 仅用于原生 button；默认为 button，避免意外提交表单。 */
+    /** 原生按钮类型；默认为 button，避免意外提交表单。 */
     type?: MdvButtonType
-    /** 提供 href（包括空字符串）时使用原生 a，与 variant 无关。 */
-    href?: string
     disabled?: boolean
     /** 显示指示器与标签，按当前内容自然布局；不自动禁用或阻止点击。 */
     loading?: boolean
@@ -52,11 +50,8 @@ const props = withDefaults(
 )
 
 const attrs = useAttrs()
-const isLink = computed(() => props.href != null)
 const hasLoadingText = computed(() => props.loadingText !== undefined)
 const buttonColors = computed(() => resolveButtonColor(props.color))
-const activationListener =
-  /^on(?:click|auxclick|dblclick|keydown|keyup|keypress)(?:once|capture|passive)*$/i
 
 if (import.meta.env.DEV) {
   watch(
@@ -74,48 +69,24 @@ if (import.meta.env.DEV) {
 
 const { ripple, showRipple, releaseRipple, finishRipple } = useButtonRipple({
   disabled: () => props.disabled,
-  isLink: () => isLink.value,
+  isLink: () => false,
 })
 
 function rootAttrs() {
   const result = { ...attrs }
-
-  if (isLink.value && props.disabled) {
-    for (const key of Object.keys(result)) {
-      if (activationListener.test(key)) delete result[key]
-    }
-
-    result.role = 'link'
-    result.tabindex = -1
-    result['aria-disabled'] = 'true'
-  }
-
+  delete result.href
   if (props.loading) result['aria-busy'] = 'true'
 
   return result
 }
-
-function preventDisabledLinkActivation(event: Event) {
-  if (isLink.value && props.disabled) {
-    if (event.type.startsWith('key')) {
-      const key = (event as KeyboardEvent).key
-      if (key !== 'Enter' && key !== ' ') return
-    }
-
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-}
 </script>
 
 <template>
-  <component
-    :is="isLink ? 'a' : 'button'"
+  <button
     :style="buttonColors"
     v-bind="rootAttrs()"
-    :href="isLink && !props.disabled ? props.href : undefined"
-    :type="isLink ? undefined : props.type"
-    :disabled="!isLink && props.disabled ? true : undefined"
+    :type="props.type"
+    :disabled="props.disabled"
     :class="[
       'mdv-button inline-flex items-center justify-center',
       `mdv-button--${props.variant}`,
@@ -128,12 +99,6 @@ function preventDisabledLinkActivation(event: Event) {
         'mdv-button--hover-shadow': props.hoverShadow,
       },
     ]"
-    @click.capture="preventDisabledLinkActivation"
-    @auxclick.capture="preventDisabledLinkActivation"
-    @dblclick.capture="preventDisabledLinkActivation"
-    @keydown.capture="preventDisabledLinkActivation"
-    @keyup.capture="preventDisabledLinkActivation"
-    @keypress.capture="preventDisabledLinkActivation"
     @pointerdown="showRipple"
     @pointerup="releaseRipple"
     @pointerleave="releaseRipple"
@@ -178,5 +143,5 @@ function preventDisabledLinkActivation(event: Event) {
         <slot name="trailing" />
       </span>
     </span>
-  </component>
+  </button>
 </template>

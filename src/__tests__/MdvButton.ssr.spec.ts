@@ -42,24 +42,6 @@ describe('MdvButton SSR', () => {
     },
   )
 
-  it('renders loading links with their name and busy state', async () => {
-    const html = await renderToString(
-      h(
-        MdvButton,
-        { href: '/report', loading: true, loadingText: '正在下载报告…' },
-        { default: () => '下载报告' },
-      ),
-    )
-
-    expect(html).toContain('<a ')
-    expect(html).toContain('href="/report"')
-    expect(html).toContain('aria-busy="true"')
-    expect(html).toContain('下载报告')
-    expect(html).toContain('正在下载报告…')
-    expect(html).not.toContain('disabled=')
-    expect(html).not.toContain('loadingtext=')
-  })
-
   it('keeps the original slotted label out of layout while using a custom loading label', async () => {
     const html = await renderToString(
       h(MdvButton, { loading: true, loadingText: '保存中…' }, { default: () => '保存' }),
@@ -68,17 +50,5 @@ describe('MdvButton SSR', () => {
     expect(html).toContain('保存中…')
     expect(html).toMatch(/style="display:none;"[^>]*>[\s\S]*?保存/)
     expect(html).toContain('aria-busy="true"')
-  })
-
-  it('renders disabled links without an activatable href', async () => {
-    const html = await renderToString(
-      h(MdvButton, { href: '/report', disabled: true }, { default: () => '下载报告' }),
-    )
-
-    expect(html).toContain('<a ')
-    expect(html).toContain('aria-disabled="true"')
-    expect(html).toContain('role="link"')
-    expect(html).toContain('tabindex="-1"')
-    expect(html).not.toContain('href=')
   })
 })

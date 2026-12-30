@@ -1,4 +1,4 @@
-export type MdvButtonVariant = 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text' | 'link'
+export type MdvButtonVariant = 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text'
 
 /** 主题色／MDV 语义色，或 #RGB／#RRGGBB 种子色；十六进制格式在运行时校验。 */
 export type MdvButtonColor =

@@ -180,17 +180,6 @@
   --mdv-button-min-width: calc(var(--mdv-button-space) * 2 + 16px);
 }
 
-.mdv-button--link {
-  min-width: 0;
-  min-height: 0;
-  border-radius: var(--mdv-sys-shape-corner-extra-small);
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: inherit;
-  vertical-align: baseline;
-}
-
 .mdv-button--full-width {
   width: 100%;
 }
@@ -273,11 +262,6 @@
 .mdv-button--elevated:not(.mdv-button--disabled):focus-visible,
 .mdv-button--elevated:not(.mdv-button--disabled):active {
   box-shadow: var(--mdv-sys-elevation-level-1);
-}
-
-.mdv-button--link .mdv-button__label {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }
 
 .mdv-button--disabled {
@@ -398,7 +382,7 @@
 }
 
 @media (pointer: coarse) {
-  .mdv-button:not(.mdv-button--disabled, .mdv-button--link)::after {
+  .mdv-button:not(.mdv-button--disabled)::after {
     position: absolute;
     z-index: 2;
     top: 50%;
@@ -681,15 +665,11 @@
 }
 
 @media (forced-colors: active) {
-  .mdv-button:not(.mdv-button--link) {
+  .mdv-button {
     --mdv-button-border: 1px;
 
     border-color: ButtonText;
     color: ButtonText;
-  }
-
-  .mdv-button--link:not(.mdv-button--disabled) {
-    color: LinkText;
   }
 
   .mdv-button--disabled {

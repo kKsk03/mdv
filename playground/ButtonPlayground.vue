@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import add from '@iconify-icons/material-symbols/add'
 import chevronRight from '@iconify-icons/material-symbols/chevron-right'
 import chevronLeft from '@iconify-icons/material-symbols/chevron-left'
-import openInNew from '@iconify-icons/material-symbols/open-in-new'
 import { MdvButton, MdvIcon } from '@/index'
 import type { MdvButtonColor, MdvButtonShape, MdvButtonSize, MdvButtonVariant } from '@/index'
 
@@ -42,7 +41,6 @@ const variants: { value: MdvButtonVariant; label: string }[] = [
   { value: 'outlined', label: '描边' },
   { value: 'elevated', label: '提升' },
   { value: 'text', label: '文本' },
-  { value: 'link', label: '链接外观' },
 ]
 
 const sizes: { value: MdvButtonSize; height: number; icon: number; space: number }[] = [
@@ -88,54 +86,9 @@ function applyButtonSeed() {
     <div>
       <h2 id="button-preview-title" class="text-mdv-headline-small">MdvButton</h2>
       <p class="mt-2 text-mdv-body-medium text-mdv-on-surface-variant">
-        五种官方颜色样式与 link 扩展。尺寸和静态形状按 M3 Expressive，默认 filled / s / round。
-        使用鼠标、Tab、Enter 和空格检查交互；link 默认带下划线，可直接与正文组合。
+        五种官方外观变体。尺寸和静态形状按 M3 Expressive，默认 filled / s / round。
+        使用鼠标、Tab、Enter 和空格检查交互。
       </p>
-    </div>
-
-    <div class="rounded-mdv-large border border-mdv-outline-variant p-5">
-      <h3 class="text-mdv-title-medium">行内链接与文字组合</h3>
-      <p class="mt-2 text-mdv-body-small text-mdv-on-surface-variant">
-        link 继承周围文字的字体与行高，取消按钮的高度和留白。检查默认下划线、基线对齐、
-        悬停与键盘焦点，以及窄容器中的换行。
-      </p>
-      <div class="mt-5 grid gap-4 lg:grid-cols-2">
-        <article
-          v-for="theme in themes"
-          :key="theme.value"
-          :data-mdv-theme="theme.value"
-          class="rounded-mdv-medium border border-mdv-outline-variant bg-mdv-surface p-5 text-mdv-on-surface"
-        >
-          <h4 class="text-mdv-title-small">{{ theme.label }}</h4>
-          <p class="mt-4 text-mdv-body-large">
-            我已阅读<MdvButton variant="link" href="#button-user-agreement">用户协议</MdvButton>。
-          </p>
-          <p class="mt-3 text-mdv-body-medium" lang="en">
-            I have read the
-            <MdvButton variant="link" href="#button-user-agreement">Terms of Service</MdvButton>.
-          </p>
-          <p class="mt-3 text-mdv-body-small">
-            禁用状态：<MdvButton variant="link" href="#button-user-agreement" disabled
-              >用户协议</MdvButton
-            >。
-          </p>
-          <p class="mt-4 max-w-48 text-mdv-body-medium">
-            继续使用前，请阅读<MdvButton variant="link" href="#button-user-agreement"
-              >Material Design Vue 用户协议与隐私条款</MdvButton
-            >，并确认你已了解相关内容。
-          </p>
-        </article>
-      </div>
-      <div
-        id="button-user-agreement"
-        tabindex="-1"
-        class="mt-5 rounded-mdv-small bg-mdv-secondary-container p-4 text-mdv-on-secondary-container"
-      >
-        <h4 class="text-mdv-title-small">用户协议（演示）</h4>
-        <p class="mt-2 text-mdv-body-medium">
-          这里是行内链接的页内导航目标，用于检查链接跳转和键盘焦点。
-        </p>
-      </div>
     </div>
 
     <div class="rounded-mdv-large border border-mdv-outline-variant p-5">
@@ -323,8 +276,8 @@ function applyButtonSeed() {
     <div class="rounded-mdv-large border border-mdv-outline-variant p-5">
       <h3 class="text-mdv-title-medium">悬停阴影对照</h3>
       <p class="mt-2 text-mdv-body-small text-mdv-on-surface-variant">
-        分别悬停两组按钮。左组默认关闭悬停阴影，右组开启；elevated 始终保留常态阴影。 对
-        text、outlined 和 link，开关不额外增加阴影。
+        分别悬停两组按钮。左组默认关闭悬停阴影，右组开启；elevated 始终保留常态阴影。 对 text 和
+        outlined，开关不额外增加阴影。
       </p>
       <div class="mt-5 grid gap-6 md:grid-cols-2">
         <div>
@@ -587,40 +540,6 @@ function applyButtonSeed() {
           style 自定义尺寸
         </MdvButton>
       </article>
-    </div>
-
-    <div class="rounded-mdv-large border border-mdv-outline-variant p-5">
-      <h3 class="text-mdv-title-medium">按钮和链接的原生语义</h3>
-      <p class="mt-2 text-mdv-body-small text-mdv-on-surface-variant">
-        variant 只决定外观。提供 href 使用 a；没有 href 使用 button。禁用链接不导航、不触发点击，
-        也不参与 Tab 顺序；默认链接在当前标签页打开。
-      </p>
-      <div class="mt-5 flex flex-wrap items-center gap-4">
-        <MdvButton variant="link" @click="clickCount++">link 外观的按钮</MdvButton>
-        <MdvButton href="#button-link-destination">填充外观的链接</MdvButton>
-        <MdvButton variant="link" href="#button-link-destination">当前页链接</MdvButton>
-        <MdvButton
-          variant="link"
-          href="https://m3.material.io/components/buttons/specs"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          官方规范（新标签页）
-          <template #trailing>
-            <MdvIcon :icon="openInNew" />
-          </template>
-        </MdvButton>
-        <MdvButton variant="link" href="#button-link-destination" disabled @click="clickCount++">
-          禁用链接
-        </MdvButton>
-      </div>
-      <p
-        id="button-link-destination"
-        tabindex="-1"
-        class="mt-5 rounded-mdv-small bg-mdv-secondary-container p-3 text-mdv-body-medium text-mdv-on-secondary-container"
-      >
-        页内链接目标。这里用于确认 href 导航与键盘焦点。
-      </p>
     </div>
 
     <div class="rounded-mdv-large border border-mdv-outline-variant p-5">

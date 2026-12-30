@@ -39,6 +39,17 @@ describe('MdvButton', () => {
     expect(wrapper.get('button').attributes('type')).toBe(type)
   })
 
+  it('always renders a native button and does not forward an href attribute', () => {
+    const wrapper = mount(MdvButton, {
+      attrs: { href: '/guide' },
+      slots: { default: '查看指南' },
+    })
+
+    expect(wrapper.find('a').exists()).toBe(false)
+    expect(wrapper.get('button').attributes('href')).toBeUndefined()
+    expect(wrapper.get('button').text()).toBe('查看指南')
+  })
+
   it('updates local preset and seed colors and restores defaults without changing user styles or the document theme', async () => {
     const themeStyle = document.documentElement.getAttribute('style')
     const wrapper = mount(MdvButton, {
@@ -144,104 +155,6 @@ describe('MdvButton', () => {
     } finally {
       bounds.mockRestore()
     }
-  })
-
-  it('keeps link styling independent of native link semantics', async () => {
-    const wrapper = mount(MdvButton, {
-      props: { variant: 'link' },
-      slots: { default: '查看详情' },
-    })
-
-    expect(wrapper.get('button').attributes('type')).toBe('button')
-    expect(wrapper.find('a').exists()).toBe(false)
-
-    await wrapper.setProps({ href: '' })
-    expect(wrapper.get('a').attributes('href')).toBe('')
-    expect(wrapper.get('a').attributes('type')).toBeUndefined()
-    expect(wrapper.get('a').attributes('target')).toBeUndefined()
-
-    await wrapper.setProps({ href: undefined })
-    expect(wrapper.get('button').attributes('type')).toBe('button')
-  })
-
-  it('forwards native anchor attributes and cancelable click events', async () => {
-    const onClickCapture = vi.fn<(event: MouseEvent) => void>()
-    const onClick = vi.fn<(event: MouseEvent) => void>((event) => event.preventDefault())
-    const onFocus = vi.fn<(event: FocusEvent) => void>()
-    const wrapper = mount(MdvButton, {
-      props: { href: '/guide', variant: 'filled' },
-      attrs: {
-        target: '_blank',
-        rel: 'noopener',
-        download: 'guide.pdf',
-        onClickCapture,
-        onClick,
-        onFocus,
-      },
-    })
-    const link = wrapper.get('a')
-
-    expect(link.attributes()).toMatchObject({
-      href: '/guide',
-      target: '_blank',
-      rel: 'noopener',
-      download: 'guide.pdf',
-    })
-    expect(link.attributes('disabled')).toBeUndefined()
-    await link.trigger('click')
-    expect(onClickCapture).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent))
-    const click = onClickCapture.mock.calls[0]![0]
-    expect(onClick).toHaveBeenCalledExactlyOnceWith(click)
-    expect(click.target).toBe(link.element)
-    expect(click.defaultPrevented).toBe(true)
-
-    await link.trigger('focus')
-    expect(onFocus).toHaveBeenCalledOnce()
-  })
-
-  it('blocks disabled link activation and restores href, listeners and tabindex', async () => {
-    const onClick = vi.fn<(event: MouseEvent) => void>((event) => event.preventDefault())
-    const onClickCapture = vi.fn<(event: MouseEvent) => void>()
-    const onAuxclick = vi.fn<(event: MouseEvent) => void>()
-    const onKeydown = vi.fn<(event: KeyboardEvent) => void>()
-    const wrapper = mount(MdvButton, {
-      props: { href: '/guide', disabled: true },
-      attrs: { tabindex: 0, onClick, onClickCapture, onAuxclick, onKeydown },
-    })
-    const link = wrapper.get('a')
-
-    expect(link.attributes('href')).toBeUndefined()
-    expect(link.attributes('role')).toBe('link')
-    expect(link.attributes('aria-disabled')).toBe('true')
-    expect(link.attributes('tabindex')).toBe('-1')
-
-    for (const type of ['click', 'auxclick', 'dblclick']) {
-      const event = new MouseEvent(type, { bubbles: true, cancelable: true })
-      link.element.dispatchEvent(event)
-      expect(event.defaultPrevented).toBe(true)
-    }
-
-    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
-    link.element.dispatchEvent(enter)
-    expect(enter.defaultPrevented).toBe(true)
-
-    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
-    link.element.dispatchEvent(tab)
-    expect(tab.defaultPrevented).toBe(false)
-    expect(onClick).not.toHaveBeenCalled()
-    expect(onClickCapture).not.toHaveBeenCalled()
-    expect(onAuxclick).not.toHaveBeenCalled()
-    expect(onKeydown).not.toHaveBeenCalled()
-
-    await wrapper.setProps({ disabled: false })
-    expect(link.attributes('href')).toBe('/guide')
-    expect(link.attributes('aria-disabled')).toBeUndefined()
-    expect(link.attributes('role')).toBeUndefined()
-    expect(link.attributes('tabindex')).toBe('0')
-
-    await link.trigger('click')
-    expect(onClick).toHaveBeenCalledOnce()
-    expect(onClickCapture).toHaveBeenCalledOnce()
   })
 
   it('uses the original label with a spinner and allows repeated clicks while loading', async () => {
@@ -373,14 +286,13 @@ describe('MdvButton', () => {
 
   it('preserves an explicit accessible name during loading', () => {
     const wrapper = mount(MdvButton, {
-      props: { href: '/download', loading: true, loadingText: '下载中…' },
+      props: { loading: true, loadingText: '下载中…' },
       attrs: { 'aria-label': '下载报告' },
       slots: { default: '下载' },
     })
 
-    expect(wrapper.get('a').attributes('aria-label')).toBe('下载报告')
-    expect(wrapper.get('a').attributes('href')).toBe('/download')
-    expect(wrapper.get('a').attributes('aria-busy')).toBe('true')
+    expect(wrapper.get('button').attributes('aria-label')).toBe('下载报告')
+    expect(wrapper.get('button').attributes('aria-busy')).toBe('true')
   })
 
   it('keeps disabled authoritative when loading is also enabled', () => {
